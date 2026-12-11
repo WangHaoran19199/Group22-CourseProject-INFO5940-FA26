@@ -1,16 +1,18 @@
 import { defineConfig } from '@playwright/test';
 
 // Browser journeys run against the Vite dev server with the mock pet API
-// (VITE_PET_API=mock), so no OpenAI calls are made.
+// on a dedicated loopback port, so no OpenAI calls are made.
+const baseURL = 'http://127.0.0.1:5174';
+
 export default defineConfig({
   testDir: 'tests/e2e',
   use: {
-    baseURL: 'http://127.0.0.1:5173',
+    baseURL,
     channel: 'chrome',
   },
   webServer: {
-    command: 'VITE_PET_API=mock npx vite',
-    url: 'http://127.0.0.1:5173',
-    reuseExistingServer: true,
+    command: 'npm run dev:mock -- --port 5174 --strictPort',
+    url: baseURL,
+    reuseExistingServer: false,
   },
 });

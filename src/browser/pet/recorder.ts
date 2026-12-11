@@ -14,66 +14,106 @@ const blobToBase64 = async (blob: Blob): Promise<string> => {
   return btoa(binary);
 };
 
+interface Capture {
+  stream: MediaStream;
+  recorder: MediaRecorder;
+  chunks: Blob[];
+  startedAt: number;
+  autoStop: ReturnType<typeof setTimeout>;
+  stopped: Promise<boolean>;
+}
+
 export class VoiceRecorder {
-  private stream: MediaStream | null = null;
-  private recorder: MediaRecorder | null = null;
-  private chunks: Blob[] = [];
-  private startedAt = 0;
-  private autoStop: ReturnType<typeof setTimeout> | null = null;
-  private stopped: Promise<void> | null = null;
+  private starting: AbortController | null = null;
+  private capture: Capture | null = null;
   /** Called if the time limit stops recording on its own. */
   onAutoStop: (() => void) | null = null;
 
   get recording(): boolean {
-    return this.recorder?.state === 'recording';
+    return this.capture?.recorder.state === 'recording';
   }
 
   async startRecording(): Promise<Result<void>> {
     if (this.recording) return ok(undefined);
+    if (this.starting) {
+      return fail('recordVoice', 'unavailable', 'Close the current microphone prompt, then try again.', 'voice');
+    }
     if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === 'undefined') {
       return fail('recordVoice', 'unavailable', 'Recording is not available in this browser. You can still draw or type.', 'voice');
     }
+    const attempt = new AbortController();
+    this.starting = attempt;
+    let stream: MediaStream | undefined;
     try {
-      this.stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      if (attempt.signal.aborted) {
+        stream.getTracks().forEach((track) => track.stop());
+        return fail('recordVoice', 'superseded', 'Recording cancelled.');
+      }
+      const recorder = new MediaRecorder(stream);
+      const chunks: Blob[] = [];
+      recorder.addEventListener('dataavailable', (event) => {
+        if (event.data.size > 0) chunks.push(event.data);
+      });
+      const stopped = new Promise<boolean>((resolve) => {
+        recorder.addEventListener('stop', () => resolve(true), { once: true });
+        recorder.addEventListener('error', () => {
+          resolve(false);
+          if (this.capture?.recorder === recorder) this.onAutoStop?.();
+        }, { once: true });
+      });
+      recorder.start();
+      this.capture = {
+        stream, recorder, chunks, stopped,
+        startedAt: performance.now(),
+        autoStop: setTimeout(() => this.onAutoStop?.(), LIMITS.maxAudioMs),
+      };
+      return ok(undefined);
     } catch {
-      return fail('recordVoice', 'unavailable', 'Microphone access was not allowed. You can still draw or type.', 'voice');
+      stream?.getTracks().forEach((track) => track.stop());
+      if (attempt.signal.aborted) return fail('recordVoice', 'superseded', 'Recording cancelled.');
+      const message = stream ? 'The microphone could not start.' : 'Microphone access was not allowed.';
+      return fail('recordVoice', 'unavailable', `${message} You can still draw or type.`, 'voice');
+    } finally {
+      this.starting = null;
     }
-    this.chunks = [];
-    this.recorder = new MediaRecorder(this.stream);
-    this.recorder.addEventListener('dataavailable', (e) => {
-      if (e.data.size > 0) this.chunks.push(e.data);
-    });
-    this.stopped = new Promise((resolve) => this.recorder!.addEventListener('stop', () => resolve(), { once: true }));
-    this.recorder.start();
-    this.startedAt = performance.now();
-    this.autoStop = setTimeout(() => this.onAutoStop?.(), LIMITS.maxAudioMs);
-    return ok(undefined);
   }
 
   async stopRecording(): Promise<Result<AudioClip>> {
-    const recorder = this.recorder;
-    if (!recorder) return fail('recordVoice', 'input', 'Nothing is being recorded.', 'voice');
+    const capture = this.capture;
+    if (!capture) return fail('recordVoice', 'input', 'Nothing is being recorded.', 'voice');
+    const { recorder, chunks, startedAt } = capture;
     try {
       if (recorder.state !== 'inactive') recorder.stop();
-      await this.stopped;
-      const durationMs = Math.min(Math.round(performance.now() - this.startedAt), LIMITS.maxAudioMs);
-      const blob = new Blob(this.chunks, { type: recorder.mimeType || 'audio/webm' });
+      const completed = await capture.stopped;
+      if (this.capture !== capture) return fail('recordVoice', 'superseded', 'Recording cancelled.');
+      this.releaseCapture();
+      if (!completed) return fail('recordVoice', 'unavailable', 'Recording failed. Try again.', 'voice');
+      const durationMs = Math.max(1, Math.min(Math.round(performance.now() - startedAt), LIMITS.maxAudioMs));
+      const blob = new Blob(chunks, { type: recorder.mimeType || 'audio/webm' });
       if (blob.size === 0) return fail('recordVoice', 'input', 'The recording is empty. Try again.', 'voice');
       if (blob.size > LIMITS.maxAudioBytes) return fail('recordVoice', 'input', 'The recording is too large.', 'voice');
       return ok({ mimeType: blob.type, base64: await blobToBase64(blob), durationMs });
+    } catch {
+      return fail('recordVoice', 'unavailable', 'Recording failed. Try again.', 'voice');
     } finally {
-      this.releaseCapture();
+      if (this.capture === capture) this.releaseCapture();
     }
   }
 
-  /** Stops any remaining tracks (restart, exit, disposal). */
+  /** Retires pending permission and stops capture without sending the clip. */
   releaseCapture(): void {
-    if (this.autoStop) clearTimeout(this.autoStop);
-    this.autoStop = null;
-    if (this.recorder && this.recorder.state !== 'inactive') this.recorder.stop();
-    this.stream?.getTracks().forEach((t) => t.stop());
-    this.stream = null;
-    this.recorder = null;
-    this.chunks = [];
+    this.starting?.abort();
+    const capture = this.capture;
+    if (!capture) return;
+    this.capture = null;
+    clearTimeout(capture.autoStop);
+    try {
+      if (capture.recorder.state !== 'inactive') capture.recorder.stop();
+    } catch {
+      // Track shutdown is still required if the recorder has already failed.
+    } finally {
+      capture.stream.getTracks().forEach((track) => track.stop());
+    }
   }
 }

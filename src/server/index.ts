@@ -12,6 +12,8 @@ try {
   // No .env file: rely on the shell environment.
 }
 
+if (process.argv.includes('--production')) process.env.NODE_ENV = 'production';
+
 const port = Number(process.env.API_PORT ?? 8787);
 const key = process.env.OPENAI_API_KEY?.trim();
 const wantMock = process.env.PET_PROVIDER === 'mock' || !key;
