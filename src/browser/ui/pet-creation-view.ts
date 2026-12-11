@@ -15,10 +15,15 @@ import { h, show } from './dom';
 export interface PetCreationViewOptions {
   service: PetService;
   onConfirmed: (pet: ConfirmedPet) => void;
+  mockMode?: boolean;
 }
 
 export const STEPS = ['start', 'draw', 'describe', 'send', 'check', 'ready'] as const;
 export type StepId = (typeof STEPS)[number];
+
+interface VoiceAttempt {
+  phase: 'permission' | 'recording' | 'processing';
+}
 
 /** Steps shown in the progress bar (start is the title screen). */
 const PROGRESS: ReadonlyArray<[StepId, string]> = [
@@ -69,14 +74,23 @@ export class PetCreationView {
   readonly root: HTMLElement;
   private readonly service: PetService;
   private readonly onConfirmed: (pet: ConfirmedPet) => void;
+  private readonly mockMode: boolean;
   private readonly pad: DrawingPad;
   private readonly recorder = new VoiceRecorder();
   private readonly screens = {} as Record<StepId, HTMLElement>;
   private readonly progress: HTMLElement;
   private current: StepId = 'start';
-  /** Inputs as last sent for interpretation, to detect later changes. */
+  /** Inputs associated with the current draft, including a bundled example. */
   private sentKey = '';
   private drawVersion = 0;
+  private submission: { inputKey: string } | undefined;
+  private voiceAttempt: VoiceAttempt | undefined;
+  private confirmation: AbortController | undefined;
+  private readonly onHashChange = () => this.fromHash();
+  private readonly onPageHide = () => {
+    this.cancelVoiceAttempt();
+    this.cancelConfirmation();
+  };
   /** True when the card changed after the last confirmation. */
   private cardEdited = false;
   private confirmed: ConfirmedPet | undefined;
@@ -104,14 +118,16 @@ export class PetCreationView {
   private readonly sendError: HTMLElement;
   // check
   private readonly reviewBody: HTMLElement;
+  private readonly artworkDisclosure: HTMLElement;
   private readonly reviewError: HTMLElement;
   private readonly confirmButton: HTMLButtonElement;
   // ready
   private readonly readyBody: HTMLElement;
 
-  constructor({ service, onConfirmed }: PetCreationViewOptions) {
+  constructor({ service, onConfirmed, mockMode = false }: PetCreationViewOptions) {
     this.service = service;
     this.onConfirmed = onConfirmed;
+    this.mockMode = mockMode;
 
     // ---- start ------------------------------------------------------------
     this.screens.start = this.screen(
@@ -195,7 +211,7 @@ export class PetCreationView {
     this.textInput = h('textarea', { rows: 3, maxlength: LIMITS.maxTextChars, placeholder: 'A blue pet with three ears that loves snacks…', 'data-testid': 'text-input', oninput: () => this.refreshInputs() });
     this.textCount = h('span', { class: 'hint' });
     this.recordButton = h('button', { type: 'button', class: 'btn btn-aqua', 'data-testid': 'record', onclick: () => void this.toggleRecording() }, h('span', { class: 'rec-dot', 'aria-hidden': 'true' }), 'Record');
-    this.voiceStatus = h('span', { class: 'hint', text: `Up to ${LIMITS.maxAudioMs / 1000} seconds. Your recording is sent to OpenAI to transcribe.` });
+    this.voiceStatus = h('span', { class: 'hint', 'aria-live': 'polite', text: this.voiceDisclosure() });
     this.transcriptInput = h('textarea', { rows: 2, maxlength: LIMITS.maxTranscriptChars, 'data-testid': 'transcript', oninput: () => this.refreshInputs() });
     this.transcriptRow = h('label', { class: 'field' }, h('span', { class: 'label', text: 'What we heard — fix any word' }), this.transcriptInput);
     show(this.transcriptRow, false);
@@ -228,12 +244,15 @@ export class PetCreationView {
 
     // ---- check ------------------------------------------------------------
     this.reviewBody = h('div', { class: 'review' });
+    this.artworkDisclosure = h('p', { class: 'disclosure', 'data-testid': 'artwork-disclosure', 'aria-live': 'polite' });
+    show(this.artworkDisclosure, false);
     this.reviewError = h('p', { class: 'error', role: 'alert' });
     this.confirmButton = h('button', { type: 'button', class: 'btn btn-primary', 'data-testid': 'confirm', onclick: () => void this.confirm() }, speedLines(), 'Confirm pet');
     this.screens.check = this.screen(
       'check',
       'Check your pet',
       this.reviewBody,
+      this.artworkDisclosure,
       this.reviewError,
       h('div', { class: 'nav' }, this.backButton('back'), this.confirmButton),
     );
@@ -247,7 +266,8 @@ export class PetCreationView {
     this.screens.ready.setAttribute('data-testid', 'confirmed-screen');
     this.screens.check.setAttribute('data-testid', 'review-screen');
 
-    window.addEventListener('hashchange', () => this.fromHash());
+    window.addEventListener('hashchange', this.onHashChange);
+    window.addEventListener('pagehide', this.onPageHide);
     this.refreshInputs();
     this.fromHash();
   }
@@ -283,7 +303,7 @@ export class PetCreationView {
   private allowed(step: StepId): boolean {
     // Check shows the interpretation of the inputs as sent; if the inputs
     // changed since, the player must send again first.
-    if (step === 'check') return this.service.current !== null && (this.service.current.exampleId !== undefined || this.sentKey === this.inputKey());
+    if (step === 'check') return !this.submission && this.service.current !== null && this.sentKey === this.inputKey();
     if (step === 'ready') return this.allowed('check') && this.confirmed !== undefined && this.service.current?.revision === this.confirmed.revision && !this.cardEdited;
     if (step === 'send') return this.hasInput();
     return true;
@@ -291,11 +311,13 @@ export class PetCreationView {
 
   /** Moves forward to a step and records it in browser history. */
   go(step: StepId): void {
+    this.releaseDepartingWork(step);
     if (location.hash === `#${step}`) this.render(step);
     else location.hash = step;
   }
 
   private back(): void {
+    this.onPageHide();
     if (history.length > 1 && this.current !== 'start') history.back();
     else this.go('start');
   }
@@ -316,8 +338,13 @@ export class PetCreationView {
     this.render(step);
   }
 
+  private releaseDepartingWork(step: StepId): void {
+    if (this.current === 'describe' && step !== 'describe') this.cancelVoiceAttempt();
+    if (this.current === 'check' && step !== 'check') this.cancelConfirmation();
+  }
+
   private render(step: StepId): void {
-    if (this.current === 'describe' && step !== 'describe' && this.recorder.recording) void this.toggleRecording();
+    this.releaseDepartingWork(step);
     this.current = step;
     for (const s of STEPS) show(this.screens[s], s === step);
     if (step === 'send') this.renderSend();
@@ -397,7 +424,7 @@ export class PetCreationView {
   }
 
   private inputKey(): string {
-    return JSON.stringify([this.drawVersion, this.pad.strokeCount, this.textInput.value.trim(), this.transcriptText()]);
+    return JSON.stringify([this.pad.strokeCount ? this.drawVersion : 0, this.textInput.value.trim(), this.transcriptText()]);
   }
 
   private selectedInput(): CreationInput {
@@ -422,6 +449,12 @@ export class PetCreationView {
   }
 
   private renderSend(): void {
+    if (this.service.current?.exampleId && this.allowed('check')) {
+      this.sendList.replaceChildren();
+      this.disclosure.textContent = 'This example uses its bundled card and artwork.';
+      this.submitButton.disabled = this.submission !== undefined;
+      return;
+    }
     const items: Array<[string, boolean]> = [
       ['Your drawing', this.pad.strokeCount > 0],
       ['Your description', this.textInput.value.trim() !== ''],
@@ -433,10 +466,14 @@ export class PetCreationView {
       ),
     );
     const parts = items.filter(([, on]) => on).map(([l]) => l.toLowerCase());
-    this.disclosure.textContent = parts.length
-      ? `When you press Create pet, ${parts.join(', ')} will be sent to OpenAI to interpret your pet.`
-      : 'Nothing to send yet. Go back and draw or describe your pet.';
-    this.submitButton.disabled = parts.length === 0;
+    if (parts.length === 0) {
+      this.disclosure.textContent = 'Nothing to send yet. Go back and draw or describe your pet.';
+    } else {
+      this.disclosure.textContent = this.mockMode
+        ? `This mock interprets ${parts.join(', ')} locally.`
+        : `When you press Create pet, ${parts.join(', ')} will be sent to OpenAI to interpret your pet.`;
+    }
+    this.submitButton.disabled = this.submission !== undefined || parts.length === 0;
   }
 
   private showError(target: HTMLElement, error: OperationError | null): void {
@@ -451,34 +488,73 @@ export class PetCreationView {
     if (text) text.textContent = label ?? button.dataset.label;
   }
 
+  private voiceDisclosure(): string {
+    const destination = this.mockMode
+      ? 'This mock uses a local transcript.'
+      : 'Your recording is sent to OpenAI to transcribe.';
+    return `Up to ${LIMITS.maxAudioMs / 1000} seconds. ${destination}`;
+  }
+
+  private resetVoiceControls(status = this.voiceDisclosure()): void {
+    this.voiceAttempt = undefined;
+    this.recordButton.disabled = false;
+    this.recordButton.classList.remove('recording');
+    this.setLabel(this.recordButton, 'Record');
+    this.voiceStatus.textContent = status;
+  }
+
+  private cancelVoiceAttempt(): void {
+    if (!this.voiceAttempt) return;
+    this.recorder.releaseCapture();
+    this.resetVoiceControls();
+  }
+
   private async toggleRecording(): Promise<void> {
+    const active = this.voiceAttempt;
+    if (active && active.phase !== 'recording') return;
     this.showError(this.describeError, null);
-    if (!this.recorder.recording) {
+    if (!active) {
+      const attempt: VoiceAttempt = { phase: 'permission' };
+      this.voiceAttempt = attempt;
+      this.recordButton.disabled = true;
+      this.voiceStatus.textContent = 'Waiting for microphone permission…';
       const started = await this.recorder.startRecording();
-      if (!started.ok) return this.showError(this.describeError, started.error);
+      if (this.voiceAttempt !== attempt) return;
+      if (location.hash !== '#describe') {
+        this.cancelVoiceAttempt();
+        return;
+      }
+      if (!started.ok) {
+        this.resetVoiceControls();
+        if (started.error.category !== 'superseded') this.showError(this.describeError, started.error);
+        return;
+      }
+      attempt.phase = 'recording';
+      this.recordButton.disabled = false;
       this.setLabel(this.recordButton, 'Stop');
       this.recordButton.classList.add('recording');
       this.voiceStatus.textContent = 'Recording…';
       return;
     }
+    active.phase = 'processing';
     this.recordButton.disabled = true;
     this.recordButton.classList.remove('recording');
     const clip = await this.recorder.stopRecording();
-    this.setLabel(this.recordButton, 'Record');
+    if (this.voiceAttempt !== active || location.hash !== '#describe') return;
     if (!clip.ok) {
-      this.recordButton.disabled = false;
-      this.voiceStatus.textContent = '';
-      return this.showError(this.describeError, clip.error);
+      this.resetVoiceControls();
+      if (clip.error.category !== 'superseded') this.showError(this.describeError, clip.error);
+      return;
     }
-    this.voiceStatus.textContent = 'Sending your recording to OpenAI to transcribe…';
+    this.voiceStatus.textContent = this.mockMode ? 'Preparing a mock transcript…' : 'Sending your recording to OpenAI to transcribe…';
     const transcript = await this.service.transcribe(clip.value);
-    this.recordButton.disabled = false;
+    if (this.voiceAttempt !== active || location.hash !== '#describe') return;
     if (!transcript.ok) {
-      this.voiceStatus.textContent = '';
+      this.resetVoiceControls();
       if (transcript.error.category !== 'superseded') this.showError(this.describeError, transcript.error);
       return;
     }
-    this.voiceStatus.textContent = 'Got it! Check the words below.';
+    this.resetVoiceControls(`Check the words below. ${this.voiceDisclosure()}`);
     this.transcriptInput.value = transcript.value.text;
     show(this.transcriptRow, true);
     this.refreshInputs();
@@ -490,36 +566,60 @@ export class PetCreationView {
   }
 
   private async submit(): Promise<void> {
+    if (this.submission) return;
+    if (this.service.current?.exampleId && this.allowed('check')) {
+      this.go('check');
+      return;
+    }
     this.showError(this.sendError, null);
+    const submission = { inputKey: this.inputKey() };
+    this.submission = submission;
     this.setBusy(this.submitButton, 'Reading your pet…');
-    const key = this.inputKey();
     const result = await this.service.interpret(this.selectedInput());
-    this.setBusy(this.submitButton, null);
+    if (this.submission !== submission) return;
+    this.releaseSubmission();
     this.renderSend();
     if (!result.ok) {
       if (result.error.category !== 'superseded') this.showError(this.sendError, result.error);
       return;
     }
-    this.sentKey = key;
+    this.sentKey = submission.inputKey;
     this.previous = undefined;
     this.confirmed = undefined;
     this.cardEdited = false;
-    this.go('check');
+    if (this.current === 'send' && location.hash === '#send' && this.allowed('check')) this.go('check');
+    else this.renderProgress();
+  }
+
+  private releaseSubmission(): void {
+    if (!this.submission) return;
+    this.submission = undefined;
+    this.setBusy(this.submitButton, null);
   }
 
   private openExample(id: string): void {
     const example = PREPARED_EXAMPLES.find((e) => e.id === id);
     if (!example) return;
-    this.service.loadExample(example);
+    this.cancelVoiceAttempt();
+    this.cancelConfirmation();
+    this.releaseSubmission();
+    this.pad.clear();
+    const draft = this.service.loadExample(example);
+    this.textInput.value = draft.source.text ?? '';
+    this.transcriptInput.value = draft.source.transcript ?? '';
+    show(this.transcriptRow, this.transcriptInput.value !== '');
+    this.sentKey = this.inputKey();
     this.previous = undefined;
     this.confirmed = undefined;
     this.cardEdited = false;
+    this.refreshInputs();
     this.go('check');
   }
 
   // -- check --------------------------------------------------------------------
 
   private applyEdit(change: Parameters<PetService['edit']>[1]): void {
+    if (this.confirmation) return;
     const draft = this.service.current;
     if (!draft) return;
     const result = this.service.edit(draft, change);
@@ -536,15 +636,20 @@ export class PetCreationView {
 
   private renderCard(draft: PetDraft): void {
     const { card } = draft;
-    const imageUrl = draft.source.drawing?.pngDataUrl ?? draft.sprite?.imageDataUrl;
+    const locked = this.confirmation !== undefined;
+    const imageUrl = draft.source.drawing?.pngDataUrl ?? this.service.matchingArtwork(draft, this.previous)?.imageDataUrl;
+    show(this.artworkDisclosure, !imageUrl);
+    this.artworkDisclosure.textContent = this.mockMode
+      ? 'Confirm to create artwork locally in this mock.'
+      : 'If live AI is enabled, confirming sends the appearance shown here to OpenAI to generate artwork.';
     const art = imageUrl
       ? h('img', { src: imageUrl, alt: `Artwork for ${card.name}`, class: 'sprite', 'data-testid': 'sprite-preview' })
       : h('div', { class: 'sprite sprite-empty' }, h('span', { text: 'Art will be drawn from your words when you confirm' }));
 
     const input = (testId: string, value: string, max: number, onChange: (v: string) => void) =>
-      h('input', { value, maxlength: max, 'data-testid': testId, onchange: (e: Event) => onChange((e.target as HTMLInputElement).value) });
+      h('input', { value, maxlength: max, disabled: locked, 'data-testid': testId, onchange: (e: Event) => onChange((e.target as HTMLInputElement).value) });
 
-    const desc = h('textarea', { rows: 3, maxlength: LIMITS.maxAppearanceChars, 'data-testid': 'appearance', onchange: (e: Event) => this.applyEdit({ kind: 'appearance', appearance: { description: (e.target as HTMLTextAreaElement).value } }) });
+    const desc = h('textarea', { rows: 3, maxlength: LIMITS.maxAppearanceChars, disabled: locked, 'data-testid': 'appearance', onchange: (e: Event) => this.applyEdit({ kind: 'appearance', appearance: { description: (e.target as HTMLTextAreaElement).value } }) });
     desc.value = card.appearance.description;
 
     const habitChips = HABIT_IDS.map((id) => {
@@ -554,7 +659,7 @@ export class PetCreationView {
         value: id,
         'data-testid': `habit-${id}`,
         checked,
-        disabled: !checked && card.habits.length >= LIMITS.maxHabits,
+        disabled: locked || (!checked && card.habits.length >= LIMITS.maxHabits),
         onchange: (e: Event) => {
           const on = (e.target as HTMLInputElement).checked;
           const habits: HabitId[] = on ? [...card.habits, id] : card.habits.filter((x) => x !== id);
@@ -570,7 +675,7 @@ export class PetCreationView {
         { class: `conflict ${c.answer ? '' : 'open'}`, 'data-testid': `conflict-${c.id}` },
         h('legend', {}, h('span', { class: 'badge badge-alert', text: '?' }), ` ${c.question}`),
         ...c.options.map((o) =>
-          h('label', { class: 'option' }, h('input', { type: 'radio', name: `conflict-${c.id}`, value: o.id, checked: c.answer === o.id, onchange: () => this.applyEdit({ kind: 'answer', conflictId: c.id, optionId: o.id }) }), ` ${o.label}`),
+          h('label', { class: 'option' }, h('input', { type: 'radio', name: `conflict-${c.id}`, value: o.id, checked: c.answer === o.id, disabled: locked, onchange: () => this.applyEdit({ kind: 'answer', conflictId: c.id, optionId: o.id }) }), ` ${o.label}`),
         ),
       ),
     );
@@ -590,14 +695,29 @@ export class PetCreationView {
     );
   }
 
+  private cancelConfirmation(): void {
+    if (!this.confirmation) return;
+    this.confirmation.abort();
+    this.confirmation = undefined;
+    this.setBusy(this.confirmButton, null);
+    if (this.current === 'check' && this.service.current) this.renderCard(this.service.current);
+  }
+
   private async confirm(): Promise<void> {
     const draft = this.service.current;
-    if (!draft) return;
+    if (!draft || this.confirmation || !this.allowed('check')) return;
+    const confirmation = new AbortController();
+    this.confirmation = confirmation;
     this.showError(this.reviewError, null);
-    this.setBusy(this.confirmButton, draft.source.drawing ? 'Confirming…' : 'Drawing your pet…');
-    const result = await this.service.confirm(draft, this.previous);
+    this.renderCard(draft);
+    const needsArtwork = !draft.source.drawing && !this.service.matchingArtwork(draft, this.previous);
+    this.setBusy(this.confirmButton, needsArtwork ? 'Drawing your pet…' : 'Confirming…');
+    const result = await this.service.confirm(draft, this.previous, confirmation.signal);
+    if (this.confirmation !== confirmation || location.hash !== '#check') return;
+    this.confirmation = undefined;
     this.setBusy(this.confirmButton, null);
     if (!result.ok) {
+      if (this.service.current) this.renderCard(this.service.current);
       if (result.error.category !== 'superseded') this.showError(this.reviewError, result.error);
       return;
     }
@@ -635,8 +755,10 @@ export class PetCreationView {
   }
 
   private startOver(): void {
+    this.cancelConfirmation();
+    this.cancelVoiceAttempt();
+    this.releaseSubmission();
     this.service.reset();
-    this.recorder.releaseCapture();
     this.pad.clear();
     this.textInput.value = '';
     this.transcriptInput.value = '';
@@ -651,7 +773,10 @@ export class PetCreationView {
 
   /** Releases the microphone and invalidates the draft (restart or exit). */
   dispose(): void {
-    this.recorder.releaseCapture();
+    window.removeEventListener('hashchange', this.onHashChange);
+    window.removeEventListener('pagehide', this.onPageHide);
+    this.onPageHide();
+    this.releaseSubmission();
     this.service.reset();
   }
 }

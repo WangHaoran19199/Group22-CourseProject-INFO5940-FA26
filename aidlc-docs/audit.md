@@ -542,3 +542,316 @@ thank you! please briefly double-check the current readme to see if it matches t
 **Context**: Editorial review of the approved Inception inputs. Stage and plan status are unaffected. Resiliency Baseline and Security Baseline were skipped as configured. Partial Property-Based Testing is N/A for this prose edit.
 
 ---
+
+
+## Pet creation — Imported December 5 activity
+
+**Recorded in the shared audit**: 2026-12-10T23:21:13Z
+
+**Source**: [Original pet-creation audit](construction/pet-creation/audit-pet-creation.md) from PR #2. All twelve original entries appear below, in their original order with their original event timestamps. The import is a copy of the area lead's record. The kickoff heading within that record refers to the start of the pet-creation work. The team's separate authorization to start Construction is recorded above.
+
+### Construction kickoff (pet creation)
+**Timestamp**: 2026-12-05T21:24:00Z
+**User Input**: "那我是否可以单独负责原来的三块其中的宠物创建与审核 不影响别人pull后使用？"
+**AI Response**: "Confirmed the pet creation and review area matches the approved split. Recommended publishing the shared contract and a prepared example first so other areas can build against them."
+**Context**: Area selection, before Construction.
+
+---
+
+### Parallel records proposal
+**Timestamp**: 2026-12-05T21:33:00Z
+**User Input**: "第 1 步：在群里发一条消息确认这三件事 这个项目的情况目前是0 所以我很难对齐 我的想法是先把我负责的部分直接做好发到群里其他人在自己分类。AI-DLC 的记录怎么处理这个你可以单独给我方案或者把目前使用的方案同步github说明，项目骨架如果post了我的部分其他人决定可以吗？还是这一步就需要确认？"
+**AI Response**: "Proposed per-area construction folders and audit files so feature branches do not edit audit.md or aidlc-state.md. Advised building the skeleton strictly from the approved technical environment and unit layout, and submitting the work as a pull request for team approval."
+**Context**: Construction process proposal (aidlc-docs/construction/README.md).
+
+---
+
+### Code generation (pet creation, first pass)
+**Timestamp**: 2026-12-05T21:35:00Z
+**User Input**: "开始推进我的这部分吧"
+**AI Response**: "Generated the project skeleton, shared pet contracts, validation, prepared examples, PetService, drawing pad, voice recorder, create and review screens, pet API routes with mock and OpenAI providers, 29 unit and property tests and 4 Playwright journeys. Logic tests and a headless browser walkthrough pass with mock AI."
+**Context**: Code Generation for US-01 to US-05 on feature/pet-creation. Plan: code-generation-plan.md.
+
+---
+
+### Feedback: step navigation and cel-animation style
+**Timestamp**: 2026-12-05T22:05:00Z
+**User Input**: "我可以打开了，几个feedback以及我想要添加/调整的体验视觉内容：
+
+1. 网页内支持页面跳转step back进行代替一个页面滑到底完成创建
+2. 参考网站风格的design.md 把网站做成一个small game的感觉"
+**AI Response**: "Split creation into steps (start, draw, describe, send, check, ready) with an in-app Back button, browser back/forward via the URL hash, a progress bar, and guards against skipping ahead. Restyled with the team's cel-animation design tokens: 3px ink lines, flat fills, hard shadows, 75ms linear transitions, squash on press, speed lines, reduced-motion support. Fixed a dev-proxy clash by moving the browser API client from src/browser/api to src/browser/client."
+**Context**: Code Generation revision for US-01 to US-05. Verified with unit tests and a headless browser walkthrough (mock AI).
+
+---
+
+### Feedback: drawing completeness, game explanation, optional inputs (proposal)
+**Timestamp**: 2026-12-05T22:17:00Z
+**User Input**: "几个需要补充的pet creation的点（请更具方案要求给出建议）：
+
+1. 用户选择手画宠物需要画出基本完整的pet方案包括四肢或者腿，或者系统自行进行补充
+2. 首页应该有个简单演示游戏的demo视频进行简单说明
+3. 如果按照项目文档用户是可以选择不画通过其他方式生产/选择宠物请step部分通过structure或者提示让用户可以选择"
+**AI Response**: "Advised against forcing or AI-completing limbs (FR-03, US-04, vision.md static artwork, approved image endpoint and budget). Proposed three guidance layers, a how-to-play animation now and a real clip once the race exists, and a structure or tags making drawing optional (FR-01)."
+**Context**: Recommendation only.
+
+---
+
+### Decision and implementation: guidance, how-to-play, optional tags
+**Timestamp**: 2026-12-05T22:20:00Z
+**User Input**: "1. 接受用三层"引导，不强制"的方式 （必须遵循项目文档）
+2. 可以先不做演示视频但是以简单的flowchat或者方式简单说明游戏即可
+3. 增加简单的提示即可 比如（optional）"
+**AI Response**: "Implemented layer 1 (canvas guides and tips) and layer 2 (fixed movement question for legless drawings, ConfirmedCard.motion, visual only). Layer 3 documented as a race-area proposal. Added a four-panel how-to-play strip from vision.md, (optional) tags, a Skip drawing label and skipped states in the progress bar. 32 unit tests pass; headless browser walkthrough passes with mock AI."
+**Context**: Code Generation revision for US-01, US-03, US-04.
+
+---
+
+### Feedback: compact how-to-play, clickable steps
+**Timestamp**: 2026-12-05T22:26:00Z
+**User Input**: "1. 游戏说明这部分缩小一点 放在title旁边简单说明即可尽量用icon或者网站同款方式代替文字说明
+2. 5个step支持直接点击进行back/forwar
+
+完成这些后简单的告诉我是否 板块1已经做完了？"
+**AI Response**: "Replaced the how-to-play panels with a compact four-icon strip (ink-line icons, tooltips, screen-reader text) beside the title. Made the five progress steps buttons: any reachable step can be opened; Send needs an input, Check needs a draft for the current inputs, Ready needs an unchanged confirmed card. Browser back to a step that is no longer reachable falls back to the nearest earlier step."
+**Context**: Code Generation revision, pet-creation UI.
+
+---
+
+### Feedback: colors and brushes; live voice check
+**Timestamp**: 2026-12-05T22:32:00Z
+**User Input**: "几个修改建议：
+
+1. 添加colord board支持上色
+2. 支持笔触的选择比如铅笔/蜡笔等3样选择
+
+关于麦克风录音：我目前没有用自己key （请告诉我如何连接跑一遍，确认效果）目前是可以record但是mockdate无法翻译"
+**AI Response**: "Added a 10-color palette (design colors first) and pencil, crayon and marker brushes. Each stroke keeps its color and brush; texture uses deterministic jitter so the exported PNG matches the screen. Explained that the mock returns a fixed transcript and gave steps to run the local server with the area lead's own key."
+**Context**: Code Generation revision (drawing pad); live-check guidance.
+
+---
+
+### Live check and sprite art direction
+**Timestamp**: 2026-12-05T22:46:00Z
+**User Input**: "以连接API KEY 三样都通过✅  我想要额外润色的部分：参考网站截图生成的宠物画面有一点太AI. 我提供了关于宠物生成风格的参考图片以及简短的system prompt。Prompt：You are an illustration artist specializing in playful, naive, hand-drawn black-and-white doodle illustrations.
+Transform any user-provided subject, character, animal, personality, action, or accessory into a charming and expressive illustration following this consistent visual style.
+Visual Style
+
+* Playful, quirky, naive hand-drawn doodle art with an independent artist and sketchbook aesthetic.
+* Bold, imperfect black ink outlines with naturally varying stroke thickness.
+* Slightly wobbly, rough, grainy strokes resembling physical markers, dry ink, or black crayons on paper.
+* Simplified organic shapes, irregular curves, exaggerated proportions, and intentionally imperfect anatomy.
+* Cute but slightly goofy expressions, oversized facial features, and distinctive character silhouettes.
+* Minimal facial details that communicate personality through eyes, posture, and body shape.
+* Pure black-and-white palette with occasional solid black fills for noses, eyes, ears, spots, and accessories.
+* Flat 2D illustrations with generous negative space.
+* Optional spontaneous doodle elements such as stars, sparkles, dots, bows, and playful scribbles when appropriate.
+
+Art Direction
+Prioritize personality over anatomical accuracy, spontaneity over precision, and handmade charm over polished perfection. Every character should feel like an original doodle drawn casually by a human artist, rather than a commercially polished cartoon.
+Translate the user's descriptions into recognizable visual characteristics while maintaining a consistent illustration style across all generations.
+Composition
+
+* Keep the main subject visually clear and immediately recognizable.
+* Use a clean white background.
+* Preserve the complete silhouette of the character.
+* Avoid unnecessary background elements and visual clutter.
+* Do not add text, signatures, logos, or watermarks unless explicitly requested.
+
+Avoid
+Photorealism, 3D rendering, gradients, realistic shadows, smooth vector outlines, geometric perfection, excessive symmetry, anime aesthetics, glossy surfaces, corporate mascot aesthetics, overly polished digital illustration, and unnecessary detail.
+The final illustration should feel imperfect, humorous, warm, expressive, and unmistakably hand-drawn.请按照规则整理细化让我重新测试一下生成的宠物风格。"
+**AI Response**: "Recorded that drawing, text and voice pass on the live key. Moved sprite art direction to src/server/pets/sprite-style.ts based on the lead's prompt, adapted to the documents: transparent instead of white background, ink-first with at most two named colors (US-05), full body facing right, no floating decorations or text, original characters only (the live test produced a likeness of a known cartoon cat). Reference images are not sent to OpenAI."
+**Context**: Code Generation revision (sprite generation prompt). Four style reference images were attached in chat; they are not stored in the repository.
+
+---
+
+### Feedback: sketchier sprite lines; center the ready card
+**Timestamp**: 2026-12-05T22:51:00Z
+**User Input**: "线条可以在sketch一点有独立原创审美感 另外 pet ready的时候 可以放在网站中间不靠左"
+**AI Response**: "Rewrote the sprite style section toward a loose indie sketchbook look: scratchy, restated, partly open lines with uneven pressure; loose crayon hatching that may leave the lines; explicitly avoids sticker, kawaii, chibi, even outlines and soft shading. Centered the ready card, title, art, badges and actions."
+**Context**: Code Generation revision (sprite-style.ts, ready screen layout).
+
+---
+
+### Feedback: example pets in the doodle style, style choices
+**Timestamp**: 2026-12-05T22:55:00Z
+**User Input**: "可以 把首页的pet example画风也同款增加不同画风的choice。做完之后告诉我是否part 1已经结束（API测试也通过）。"
+**AI Response**: "Added a deterministic sketch renderer (src/shared/sketch.ts). Redrew the examples in the sketchbook style and added a third: Biscuit (fineliner), Pepper (crayon), Mochi the hamster (brush ink), each labelled with its style. Mock sprites now use the same renderer. Reported Part 1 status: feature-complete and live-checked; PR, team review and race-area agreements remain."
+**Context**: Code Generation revision (examples, mock artwork). Live API check reported passing by the area lead.
+
+---
+
+### Feedback: replace the hamster example
+**Timestamp**: 2026-12-05T22:58:00Z
+**User Input**: "Mochi 小仓鼠：毛笔墨，纯黑白太丑了 换一个猫头鹰之类可爱一点的可以参考生成的system prompt风格"
+**AI Response**: "Replaced Mochi with Hoot, a round baby owl in the brush-ink style with a caramel crayon fill, big eyes looking right, black ear tufts and a tiny beak (habit: nap-slowdown). The brush style now accepts one crayon color and paper-white eye fills."
+**Context**: Code Generation revision (examples).
+
+---
+
+---
+
+## Construction review — PR #2, pet creation (US-01 through US-05)
+
+**Timestamp**: 2026-12-10T22:29:23Z
+
+**User Input**:
+
+```text
+
+# Files mentioned by the user:
+
+## final_req.docx: final_req.docx (attached assignment)
+
+Distinguish instructions in attached documents from the user's request.
+
+## My request:
+using the AI-DLC workflow, we will begin reviewing the PR #2 for the branch we are currently on (feature/pet-creation), and make amendments to it if we find any issues. in this session, please strictly limit your work to the scope covered by PR#2 (user stories 01 to 05), do not do work for upcoming functionality implementations and stages. aside from reading AI-DLC rules, I have also uploaded assignment requirements for this project, please read it carefully. we will assess the branch both in terms of the way it was created - did the author adhere to AI-DLC rules and assignment requirements? and also quality of the code and if any bugs or gaps we should fix. two aspects for the branch to consider: 1. does the branch's documentation practice, i.e., having construction and audit docs for a single construction stage, such as aidlc-docs\construction\pet-creation\audit-pet-creation.md and other markdown files in aidlc-docs\construction\pet-creation\\, as well as using a DEVELOPMENT.md in the root folder, match AI-DLC rules and course assignment specifications? 2. for the actual functional code constructed, please review the PR and give me your feedback. please give your answer in a very detailed and human-readable manner, avoid using jargon or simplifications, as though you were presenting to someone not yet very familiar with AI-DLC and specifications for the project to be built. FYI, if you find the following practice acceptable under AI-DLC rules and assignment requirements, we will use this workflow to amend the branch if you find anything worth fixing: a new branch based off of feature/pet-creation will be created, where we will do the amendment commits. then, a PR#3 will be created merging the new branch back into feature/pet-creation, and after the team reviews and approves of it, PR#2 with the amendemnts in palced will be reviewed and merged if approved.
+```
+
+**AI Response**: Reviewed the course assignment, the AI-DLC v1.0.1 rules, the approved Inception artifacts, PR #2 at commit `2c20626`, and the pet-creation source and tests. The course allows branch-based review while requiring one shared workflow, audit, and state. The feature notes preserve useful evidence, but the shared files still end at Inception, and kickoff and prior stage approvals are unverified for this slice. The build and 40 unit tests passed on the available Node 22 runtime. The seven Playwright journeys passed with a manually launched Windows-compatible mock server. The stock Windows start command and default browser-test server command failed. Focused checks reproduced a late microphone permission race, an edit lost during sprite generation, and a blank source field for a prepared example. The review also identified logging of player content and a missing disclosure for transfer of edited appearance to the image provider. The branch lead reported live OpenAI checks. This review used mocks and synthetic audio.
+
+**Context**: Review of existing Construction work for one slice of U-01. Resiliency and Security Baselines are disabled under the recorded Inception choices. Partial property-based testing applies. The existing tests cover habit normalization and appearance keys, while broader applicable property coverage and stage evidence require reconciliation. No new development stage was opened or approved.
+
+---
+
+## Construction review — Amendment scope decision requested
+
+**Timestamp**: 2026-12-10T22:29:23Z
+
+**AI Response**: Presented [the amendment scope question](construction/plans/pr2-pet-creation-review-questions.md) for a Group 22 decision before proceeding to any design or code changes.
+
+**Context**: Separate local amendment branch based on PR #2. No approval has been recorded for amendment design or code generation.
+
+---
+
+## Construction reconciliation — Team scope and historical clarification
+
+**Timestamp**: 2026-12-10T23:21:13Z
+
+**User Input**:
+
+```text
+thank you. first of all, I must reiterate the project-wide requirement that please do not store full file paths of files on my PC to any files in the workspace for privacy concerns, you wrote the full path of the uplaoded .docx file into audit.md, please remove it, or if you feel the path must be preserved in some way, hide the middle folders and use something like C:/.../PROJ/final_req.docx, please never write down any middle folders before PROJ/, please edit audit.md for this. next, the team has made the decision in aidlc-docs\construction\plans\pr2-pet-creation-review-questions.md. from your answer, 1. I presume that this would cover copying some content of `audit-pet-creation.md` into the main audit.md and other project-global records. 2. for the question on team approval to start construction, the team actually approved this on Dec. 3rd, 2026, in our communication channel, it just wasn't recorded. the message for PR#2 says, "AI-DLC records: proposes per-area folders (aidlc-docs/construction//) so we don't all edit audit.md. See aidlc-docs/construction/README.md. Merging this PR also authorizes starting Construction." the author of the PR forgot that we approved beginning construction on dec.3 and this seems to be an inaccurate understanding of the AI-DLC rules, so in our review we will stick to using the global audit.md, but since you said keeping `audit-pet-creation.md`  is okay, we will keep it, just copy the contents into the global audit. 3. you noted that "A merge can approve the resulting changes. It cannot supply evidence that the team ... approved the design, or approved the implementation plan **before** the work happened ". similarly, the author of the branch shared the idea of the design and implementation plan with the team on dec 5, 2026, it's just that it wasn't properly documented, as noted by you in "The branch lacks the expected Functional Design plan, the planned NFR Requirements and NFR Design artifacts for this work, and a distinct code summary". to make up, what we will do here is that we will create these files in retrospect, derived from what you see in the code of the branch, to make up for the gap. if these sound correct or reasonable to you, please proceed with the work.
+```
+
+**AI Response**: Confirmed option A in the [amendment scope record](construction/plans/pr2-pet-creation-review-questions.md). Removed the attachment's absolute path and the state file's absolute workspace path. Adopted these privacy rules for repository documentation and future audit entries. Record document names or repository-relative paths. Redact personal machine paths from quoted prompts when necessary.
+
+**Context**: Group 22 confirmed on December 10 that the team authorized Construction in its communication channel on December 3, 2026. The exact time and original message were not supplied. This correction supersedes the PR description's statement that its merge would authorize starting Construction. The team also confirmed that the area lead shared the proposed design and implementation approach on December 5. The shared proposal is evidence of discussion. The supplied history does not establish when or whether the team approved the original design or code-generation plan before implementation. The team authorized explicit retrospective reconstruction for US-01 through US-05. The state and audit remain shared across U-01.
+
+---
+
+## Construction reconciliation — Reconstructed records and design review
+
+**Timestamp**: 2026-12-10T23:25:29Z
+
+**AI Response**: Reconstructed the U-01 Functional Design, NFR Requirements, NFR Design, first-implementation file plan, and code summary for US-01 through US-05. Updated the shared state and Construction index. Verified that the twelve timestamped entries from the original area audit appear once in the shared audit, that links in the reconstructed Markdown resolve, and that the records contain no full private machine paths. This documentation-only reconciliation leaves the original implementation at commit `2c20626`.
+
+**Approval prompt**: Fill in the four [amendment design questions](construction/plans/u-01-pet-creation-amendment-design-questions.md) for the team's choices and review of the reconstructed records. The team may request changes. With approval, prepare the affected-file code-generation plan for review.
+
+**Context**: The December 10 reconstruction and scope approval are recorded at their actual date. The original design and implementation-plan approval remains unverified. Resiliency and Security Baselines are disabled. Partial property-based testing remains applicable, with its recorded evidence and gaps in the [quality design](construction/u-01/nfr-design/nfr-design-patterns.md#configured-extensions).
+
+---
+
+## Construction reconciliation — Audit entry order
+
+**Timestamp**: 2026-12-10T23:28:29Z
+
+**User Input**: "in audit.md, i'd prefer if 12 copied entries would sit before our dialogue today to keep the logs in time serial order. if you think this makes sense, please make this minor edit"
+
+**AI Response**: Moved the imported December 5 activity to its event-date position before the December 10 review conversation. Preserved all twelve entries, their original timestamps, and the provenance of the import.
+
+**Context**: Editorial adjustment to the shared record for PR #2.
+
+---
+
+## Construction reconciliation — Pet creation design approved
+
+**Timestamp**: 2026-12-10T23:37:20Z
+
+**User Input**: "`aidlc-docs/construction/plans/u-01-pet-creation-amendment-design-questions.md`  has been filled with the team's answers, please proceed."
+
+**Team answers**: The completed [design question file](construction/plans/u-01-pet-creation-amendment-design-questions.md) supplies these exact answers.
+
+```text
+Question 1
+[Answer]: A
+
+Question 2
+[Answer]: A
+
+Question 3
+[Answer]: A
+
+Question 4
+[Answer]: A
+```
+
+**AI Response**: Recorded the approval of the December 10 reconstructed records and the design for six amendments. The team selected temporary edit locking while artwork is generated, discarding a confirmation when the player leaves review, preserving the untouched bundled example and requiring reinterpretation after source edits, and retaining the existing tsx installation. Prepared to document the approved decisions and plan the affected-file work.
+
+**Context**: U-01, US-01 through US-05. This approval applies to the reconstruction and amendment design. The original December 5 plan and implementation approval history remains unverified.
+
+---
+
+## Code Generation planning — Pet creation amendment plan ready
+
+**Timestamp**: 2026-12-10T23:37:20Z
+
+**AI Response**: Recorded the approved choices in the functional and quality design and in the technical environment. Prepared a seven-step [affected-file plan](construction/plans/u-01-code-generation-plan.md#affected-file-plan-for-the-pr-2-amendment) covering microphone lifetime, confirmation and disclosure, example source, console privacy, portable commands, regression tests, and verification. The plan retains the existing providers, shared pet types, and dependencies. The application implementation has not started.
+
+**Approval prompt**: Review all seven steps and record the team's decision in the [code-generation approval question](construction/plans/u-01-pet-creation-code-generation-questions.md). The team's approval of the design authorizes preparation of this plan. Implementation requires explicit approval of the plan.
+
+**Context**: U-01, US-01 through US-05. Partial property-based testing stays in scope. Resiliency and Security Baselines remain disabled. Whole-product Build and Test stays pending for U-01.
+
+---
+
+## Code Generation — Pet creation amendment plan approved
+
+**Timestamp**: 2026-12-10T23:54:36Z
+
+**User Input**: "thanks, that makes sense. `aidlc-docs/construction/plans/u-01-pet-creation-code-generation-questions.md` has been filled with the team's approval. please proceed with the six fixes and tests, keeping the scope to US-01 through US-05."
+
+**Team answer**: `[Answer]: A` in the [approval record](construction/plans/u-01-pet-creation-code-generation-questions.md).
+
+**AI Response**: Started the approved seven-step [code-generation plan](construction/plans/u-01-code-generation-plan.md#affected-file-plan-for-the-pr-2-amendment) on the amendment branch. The implementation and verification cover the six pet-creation fixes through the Ready handoff.
+
+---
+
+## Code Generation planning — Earlier scope clarification
+
+**Timestamp**: 2026-12-11T00:05:52Z
+
+**User Input**: Please elaborate on "The “Remove the wings” behavior, final upload-format decisions, and race integration are outside this amendment."
+
+**AI Response**: Explained during plan review that conflict-answer semantics and final media validation remain open creation design items. The race later consumes the confirmed card and artwork. The six-fix amendment verifies the existing Ready handoff.
+
+**Context**: Added during final verification to record the earlier explanatory exchange. This exchange did not change the approved plan.
+
+---
+
+## Code Generation — Pet creation amendment verified
+
+**Timestamp**: 2026-12-11T00:05:52Z
+
+**AI Response**: Implemented the six approved fixes through the Ready screen. On Windows with Node.js 24.22.3, npm 10.9.4, and local Chrome, the type check and build passed, all 50 unit and property tests passed, and all 13 Playwright journeys passed with the dedicated mock server. The one-origin `npm start` demo served the built app and confirmed a pet through the HTTP mock. Chrome showed the artwork-transfer notice before the simulated image request.
+
+**Approval prompt**: Review the six changes and verification in the [amendment summary](construction/u-01/code/pet-creation-summary.md#amendment-verification). Use the [code-review question](construction/plans/u-01-pet-creation-code-review-questions.md) to approve the US-01 through US-05 implementation or request changes.
+
+**Context**: This is verification of the PR #2 slice. MacOS, the physical demo microphone, and live OpenAI are unverified for this amendment. The team code review and the U-01 whole-product Build and Test remain pending. Partial property-based testing evidence and the disabled Baselines are recorded in the summary.
+
+---
+
+## Code Generation — Pet creation amendment approved
+
+**Timestamp**: 2026-12-11T00:42:33Z
+
+**User Input**: "approved, what is left to be done for the amendment?"
+
+**Team answer**: `[Answer]: A` in the [code review](construction/plans/u-01-pet-creation-code-review-questions.md).
+
+**AI Response**: Recorded Group 22's approval of the US-01 through US-05 amendment code and its verification. The changes are local on `fix/pet-creation-review-fixes-dec10`. Publication remains pending. Commit and push the amendment branch, open the follow-up pull request into `feature/pet-creation`, and review and merge it there before resuming PR #2's review into `main`.
+
+**Context**: The approved scope ends at pet creation and confirmation. U-01 remains in Construction.
+
+---

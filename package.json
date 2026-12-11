@@ -9,9 +9,10 @@
   },
   "scripts": {
     "dev": "vite",
+    "dev:mock": "vite --mode pet-mock",
     "dev:server": "tsx watch src/server/index.ts",
     "build": "tsc --noEmit && vite build",
-    "start": "NODE_ENV=production tsx src/server/index.ts",
+    "start": "tsx src/server/index.ts --production",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",

@@ -25,4 +25,12 @@ By the December 16 final demo, one player will be able to create a pet from scra
 
 We meet in person once a week and use instant messaging apps to coordinate between meetings. We share development across three areas based on each member’s strengths and the needs of each feature. These areas cover creating and reviewing pets, running races and handling replay, and providing captions and spoken commentary. Kelan Mao runs the shared AI-DLC workflow. All five members discuss major decisions and review the work together before approving each stage.
 
-[Vision document](vision.md) · [Technical environment](technical-environment.md) · [AI-DLC state](aidlc-docs/aidlc-state.md)
+## Run pet creation locally
+
+1. Install Node.js 24 LTS and run `npm ci` from the repository root.
+2. Run `npm run dev:mock` and open [the mock site](http://127.0.0.1:5173). This runs pet creation through the Ready screen using local sample responses.
+3. To run the local server, copy `.env.example` to `.env`. Leave `PET_PROVIDER=mock` for local testing. For live pet creation, create a key in the [OpenAI API dashboard](https://platform.openai.com/api-keys), put it in `OPENAI_API_KEY` in `.env`, and remove `PET_PROVIDER=mock`. Keep `.env` private. Run `npm run build`, then `npm start`, and open [the local demo](http://127.0.0.1:8787).
+
+Run `npm test` for unit and property tests. With local Google Chrome installed, run `npm run test:e2e` for the browser journeys.
+
+[Development guide](DEVELOPMENT.md) · [Vision document](vision.md) · [Technical environment](technical-environment.md) · [AI-DLC state](aidlc-docs/aidlc-state.md)

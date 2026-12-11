@@ -5,8 +5,9 @@ import { defineConfig } from 'vite';
 // serves the built files from dist/ and the API from one localhost origin.
 const API_PORT = Number(process.env.API_PORT ?? 8787);
 
-export default defineConfig({
+export default defineConfig(({ mode }) => ({
   root: 'src/browser',
+  define: mode === 'pet-mock' ? { 'import.meta.env.VITE_PET_API': JSON.stringify('mock') } : undefined,
   build: {
     outDir: '../../dist',
     emptyOutDir: true,
@@ -18,4 +19,4 @@ export default defineConfig({
       '/api': `http://127.0.0.1:${API_PORT}`,
     },
   },
-});
+}));
