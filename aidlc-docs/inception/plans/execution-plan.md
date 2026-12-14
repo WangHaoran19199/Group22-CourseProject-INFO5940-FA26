@@ -141,3 +141,73 @@ The lifecycle has 14 named stages including the Operations placeholder. Across b
 ## Source documents
 
 [README](../../../README.md) · [Vision](../../../vision.md) · [Technical environment](../../../technical-environment.md) · [Approved requirements](../requirements/requirements.md) · [Clarification record](../requirements/requirement-verification-questions.md) · [Approved stories](../user-stories/stories.md) · [Approved persona](../user-stories/personas.md) · [Workflow state](../../aidlc-state.md) · [Audit record](../../audit.md)
+
+## PR #3 follow-up execution plan
+
+**Status** — Group 22 approved the workflow in [answer A](pr3-follow-up-workflow-questions.md). Ready through race results is assigned to the next Construction work beyond US-01 through US-05. [Requirements addendum](../requirements/pr3-follow-up-requirements.md) · [Story approval](story-generation-plan.md#question-4)
+
+### Impact and risk
+
+This is a low-risk amendment to the existing browser drawing pad and creation view within U-01. The drawing change must update both the visible sketch and the artwork available for confirmation. The retry messages must preserve the player's inputs or card edits and use the existing request cancellation and privacy rules. Both changes use the existing app, API contracts, tooling, and local deployment.
+
+| Area | Work and verification |
+| --- | --- |
+| Canvas Undo · US-01 | Apply Undo to the most recent visible stroke. Verify that the preceding stroke remains on the canvas and in the confirmed artwork. Check that Undo is disabled on a blank canvas and that erasing and clearing still work. |
+| Creation retries · US-03, US-05, US-14 | Exercise one failed interpretation and one failed image request. Verify the message names the operation, points to **Create pet** or **Confirm pet**, preserves the input or edited card, and clears on success. Check that a superseded request stays silent. |
+| Regression checks | Run type checking, the build, Vitest, and Playwright with controlled failures. Use the existing mocked development and test workflow for branch verification. |
+
+### Workflow
+
+```mermaid
+flowchart TD
+    WP["Workflow approval"]
+    CP["Code plan approval"]
+    U["Canvas Undo"]
+    R["Creation retry messages"]
+    V["Branch verification"]
+    CR["Team code review"]
+    BT["Full U-01 Build and Test"]
+    WP --> CP
+    CP --> U
+    CP --> R
+    U --> V
+    R --> V
+    V --> CR
+    CR -.-> BT
+    style WP fill:#CE93D8,stroke:#6A1B9A
+    style CP fill:#CE93D8,stroke:#6A1B9A
+    style U fill:#4CAF50,stroke:#1B5E20
+    style R fill:#4CAF50,stroke:#1B5E20
+    style V fill:#4CAF50,stroke:#1B5E20
+    style CR fill:#CE93D8,stroke:#6A1B9A
+    style BT fill:#FFA726,stroke:#E65100
+    linkStyle default stroke:#333,stroke-width:2px
+```
+
+**Text alternative** — After workflow approval, prepare the affected-file plan and get it approved. The two creation changes share a browser view and converge at branch verification and code review. Full U-01 Build and Test follows completion of the full unit.
+
+| Stage for this amendment | Decision and rationale |
+| --- | --- |
+| Workspace Detection, Requirements Analysis, User Stories | Complete. The branch and its scope are identified, and Group 22 approved the requirements and story updates. |
+| Workflow Planning | Complete. Group 22 approved this execution plan. |
+| Reverse Engineering, Application Design, Units Generation | Skip for this amendment. The existing design documents describe the affected components, and both fixes fit in the current U-01 boundaries. |
+| Functional Design | Skip the separate stage. Undo removes one existing visible stroke, and error copy uses existing request states. Document any design decisions in the code-generation plan before implementation. |
+| NFR Requirements, NFR Design, Infrastructure Design | Skip for this amendment. Existing privacy, local runtime, and test constraints apply. |
+| Code Generation | Execute at minimal depth. Prepare and approve the affected-file plan, implement both changes, verify the branch, and obtain code review approval. |
+| Build and Test | Run branch checks during Code Generation. Execute the full stage once U-01 is implemented. |
+| Operations | Placeholder in the current workflow. |
+
+**Estimated effort** — One short implementation and verification pass after approvals. The branch checks provide the evidence for review of both fixes.
+
+**Extensions** — The Resiliency and Security Baselines are disabled. Partial Property-Based Testing remains configured. PBT-02, PBT-03, PBT-07, PBT-08, and PBT-09 apply in their designated Construction steps. Workflow Planning has no implementation-level extension checks.
+
+### Follow-up checklist
+
+- [x] Confirm the approved requirements and updated stories.
+- [x] Assess impacted components, risks, stage choices, and verification.
+- [x] Prepare the workflow plan and [approval record](pr3-follow-up-workflow-questions.md).
+- [x] Record explicit workflow approval.
+- [x] Prepare the affected-file plan.
+- [x] Approve the [affected-file plan](../../construction/plans/pr3-follow-up-code-generation-questions.md).
+- [x] Implement, verify, and present the two creation fixes for code review. [Verification results](../../construction/u-01/code/pet-creation-summary.md#pr-3-follow-up-verification)
+- [x] Record the team's [code review approval](../../construction/plans/pr3-follow-up-code-review-questions.md).
