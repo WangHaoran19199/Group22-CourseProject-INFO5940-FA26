@@ -88,9 +88,12 @@ export class PetService {
     const signal = this.pending!.signal;
     const result = await this.api.interpret(valid.value, signal);
     if (!this.isCurrent(this.sessionId, revision)) return this.superseded('interpret');
-    if (!result.ok) return result;
-    const card = normalizeDraftCard(result.value);
-    if (!card.ok) return card;
+    const card = result.ok ? normalizeDraftCard(result.value) : result;
+    if (!card.ok) {
+      // Preserve the earlier draft for a player who restores those exact inputs.
+      if (this.draft) this.draft = { ...this.draft, revision };
+      return card;
+    }
     this.draft = { sessionId: this.sessionId, revision, source: valid.value, card: card.value };
     return ok(this.draft);
   }
@@ -104,12 +107,19 @@ export class PetService {
     return ok(this.draft);
   }
 
+  /** Finds artwork that still matches the appearance after card edits. */
+  matchingArtwork(draft: PetDraft, previous?: ConfirmedPet): Sprite | undefined {
+    const key = appearanceKey(draft.card.appearance);
+    return [draft.sprite, previous?.sprite].find((sprite) => sprite?.sourceKey === key);
+  }
+
   /**
    * Validates the card and pairs it with artwork: the player's drawing when
    * supplied, otherwise matching existing artwork, otherwise a generated sprite.
    */
-  async confirm(draft: PetDraft, previous?: ConfirmedPet): Promise<Result<ConfirmedPet>> {
-    if (!this.isCurrent(draft.sessionId, draft.revision)) return this.superseded('confirmPet');
+  async confirm(draft: PetDraft, previous?: ConfirmedPet, signal?: AbortSignal): Promise<Result<ConfirmedPet>> {
+    const isActive = () => !signal?.aborted && this.isCurrent(draft.sessionId, draft.revision);
+    if (!isActive()) return this.superseded('confirmPet');
     const card = toConfirmedCard(draft.card);
     if (!card.ok) return card;
 
@@ -118,13 +128,14 @@ export class PetService {
     if (drawing) {
       sprite = { origin: 'drawing', imageDataUrl: drawing.pngDataUrl, sourceKey: drawingKey(drawing) };
     } else {
-      const key = appearanceKey(card.value.appearance);
-      const reusable = [draft.sprite, previous?.sprite].find((s) => s?.sourceKey === key);
+      const reusable = this.matchingArtwork(draft, previous);
       if (reusable) {
         sprite = reusable;
       } else {
-        const generated = await this.api.generateSprite(card.value.appearance, this.pending?.signal);
-        if (!this.isCurrent(draft.sessionId, draft.revision)) return this.superseded('confirmPet');
+        const draftSignal = this.pending?.signal;
+        const requestSignal = signal && draftSignal ? AbortSignal.any([signal, draftSignal]) : signal ?? draftSignal;
+        const generated = await this.api.generateSprite(card.value.appearance, requestSignal);
+        if (!isActive()) return this.superseded('confirmPet');
         if (!generated.ok) return generated;
         sprite = generated.value;
         // Keep it on the draft so a later habit-only change can reuse it.

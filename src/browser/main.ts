@@ -1,10 +1,8 @@
 // Browser entry point. Until the Session, Engine and Commentary areas land,
-// this mounts the pet-creation steps on their own. The ConfirmedPet handoff
-// is logged to the console for teammates integrating it.
+// this mounts the pet-creation steps on their own.
 //
 // VITE_PET_API=mock uses fixed synthetic responses (no server, no OpenAI).
 
-import type { ConfirmedPet } from '../shared/pet';
 import { HttpPetApi, MockPetApi } from './client/pet-api';
 import { PetService } from './pet/pet-service';
 import { h } from './ui/dom';
@@ -16,9 +14,8 @@ const service = new PetService(api, crypto.randomUUID());
 
 const view = new PetCreationView({
   service,
-  onConfirmed: (pet: ConfirmedPet) => {
-    console.info('ConfirmedPet', { ...pet, sprite: { ...pet.sprite, imageDataUrl: `${pet.sprite.imageDataUrl.slice(0, 40)}…` } });
-  },
+  mockMode: useMock,
+  onConfirmed: () => {}, // The Ready screen owns presentation until Session handles the handoff.
 });
 
 document.getElementById('app')!.append(

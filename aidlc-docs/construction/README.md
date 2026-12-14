@@ -1,28 +1,19 @@
-# Construction records (proposal for parallel work)
+# Construction records
 
-**Status:** Proposed by Wangxinzhu Zou on 2026-12-05 with the pet-creation pull request. Needs Group 22 approval. The Inception records say Construction requires a separate team authorization; this pull request asks for it.
+Group 22 runs one AI-DLC workflow for U-01, the full Draw & Dash game. Pet creation and review is the lead area for US-01 through US-05. The team authorized Construction on December 3, 2026, as reported during the December 10 [reconciliation](../audit.md#construction-reconciliation--team-scope-and-historical-clarification).
 
-## Why
+| Record | Purpose |
+| --- | --- |
+| [Shared audit](../audit.md) | Decisions, prompts, approvals, and results for the team workflow. Append new entries as the work happens and record earlier events with their original date and provenance when recovered. |
+| [Shared state](../aidlc-state.md) | Approved scope, current stage, completed steps, and where the next session resumes. Use these two shared files when reviewing a branch and at merge. |
+| [Construction plans](plans/u-01-functional-design-plan.md) | U-01 plans with checkboxes and links to the reviewed evidence. |
+| [Unit artifacts](u-01/code/pet-creation-summary.md) | U-01 design artifacts and code summaries for the work completed so far. |
+| [Original pet-creation audit](pet-creation/audit-pet-creation.md) | Preserved supporting record from PR #2. The December 5 entries have been copied into the shared audit. |
 
-`aidlc-docs/audit.md` and `aidlc-docs/aidlc-state.md` are single shared files. If three areas edit them on separate branches, every merge conflicts. U-01 is one unit, but its Construction work is split across the three lead areas from the [unit of work](../inception/application-design/unit-of-work.md).
+The December 5 proposal used separate folders to reduce merge conflicts in the shared files. The team chose to use the shared audit and state as the official record while preserving the area notes and their history. Apply the same shared record when using a feature or amendment branch.
 
-## Rules
-
-| File | Who writes it | How |
-|---|---|---|
-| `aidlc-docs/audit.md` | Merge owner (Kelan) | When an area's pull request merges, append that area's audit entries. Never edited on feature branches. |
-| `aidlc-docs/aidlc-state.md` | Kelan | Overall stage progress only. |
-| `aidlc-docs/construction/<area>/` | The area lead | Functional design notes, code generation plan with checkboxes, code summary. |
-| `aidlc-docs/construction/<area>/audit-<area>.md` | The area lead | Same entry format as `audit.md`. Append only. |
-
-Area folders: `pet-creation/`, `race-session/`, `commentary-speech/`.
-
-## Telling an AI assistant
-
-The repository's `AGENTS.md` and `CLAUDE.md` load the AI-DLC workflow. When starting a coding session on a feature branch, add:
-
-> Follow AI-DLC for Construction of my area only (`<area>`). Write audit entries to `aidlc-docs/construction/<area>/audit-<area>.md` and plans to `aidlc-docs/construction/<area>/`. Do not edit `aidlc-docs/audit.md` or `aidlc-docs/aidlc-state.md`.
+Use repository-relative paths in records. Redact personal machine paths when quoting audit input and use the file name alone for a private attachment.
 
 ## Shared code
 
-Changes to `src/shared/` or `src/server/app.ts` affect every area. Announce them in the group chat and keep them in small pull requests.
+Changes to the shared contracts and server setup affect multiple areas. Coordinate those changes with the team in focused pull requests.

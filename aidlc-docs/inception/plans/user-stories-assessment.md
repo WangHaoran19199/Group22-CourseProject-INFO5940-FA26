@@ -11,3 +11,7 @@
 ## Expected outcome
 
 The team will be able to review each player goal against an observable example and trace each requirement to a story or a constraint on that story. The casual player is the primary actor. The course team can verify scenarios using fresh inputs and prepared examples. The planned persona and story artifacts will be generated after plan approval.
+
+## PR #3 follow-up assessment
+
+**Decision** — Revisit the affected stories at minimal depth. Undo adds a player-visible drawing action. The creation errors change how a player recovers after a failed interpretation or image request. Acceptance criteria let Group 22 check what a player sees, which inputs and artwork are preserved, and what the player can do next. The existing casual-player persona and player-journey organization fit both changes. See the [approved follow-up requirements](../requirements/pr3-follow-up-requirements.md).

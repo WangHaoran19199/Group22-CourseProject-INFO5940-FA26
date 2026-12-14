@@ -5,8 +5,8 @@ Setup follows [technical-environment.md](technical-environment.md). Layout follo
 ## First-time setup
 
 1. Install Node.js 24 LTS (24.22.3 approved) and npm.
-2. In the repository root, run `npm install`. Commit the generated `package-lock.json`.
-3. Copy `.env.example` to `.env`. Never commit `.env`.
+2. In the repository root, run `npm ci`.
+3. For the local API or demo server, copy `.env.example` to `.env`. Never commit `.env`. The browser-only mock can run without this step.
    - Keep `PET_PROVIDER=mock` for routine work. No OpenAI calls are made.
    - For a live check, set `OPENAI_API_KEY` and remove `PET_PROVIDER=mock`. Tell Kelan before spending on the team key.
 
@@ -14,11 +14,11 @@ Setup follows [technical-environment.md](technical-environment.md). Layout follo
 
 | What | Command |
 |---|---|
-| Browser only, mock AI (no server needed) | `VITE_PET_API=mock npm run dev`, then open http://127.0.0.1:5173 |
+| Browser only, mock AI (no server needed) | `npm run dev:mock`, then open http://127.0.0.1:5173 |
 | Browser + local API | Terminal 1: `npm run dev:server` · Terminal 2: `npm run dev` |
-| Demo build (one origin) | `npm run build && npm start`, then open http://127.0.0.1:8787 |
+| Demo build (one origin) | Run `npm run build`, then `npm start` and open http://127.0.0.1:8787 |
 | Unit and property tests | `npm test` |
-| Browser journeys (mock AI, local Chrome) | `npm run test:e2e` |
+| Browser journeys (mock AI, local Chrome) | `npm run test:e2e` starts its own server on port 5174 |
 | Type check | `npm run typecheck` |
 
 ## Code layout
@@ -54,4 +54,4 @@ The habit catalog in `src/shared/pet.ts` (`snack-stop`, `chase-burst`, `post-scr
 
 ## Branches and records
 
-Work on a feature branch and open a pull request into `main`. See [aidlc-docs/construction/README.md](aidlc-docs/construction/README.md) for how AI-DLC records are kept per area.
+Feature work goes to `main` through team review. A follow-up amendment can first target its feature branch, as in the review of pet-creation PR #2. Use the [shared AI-DLC records](aidlc-docs/construction/README.md) on either branch and record approvals at each applicable stage.

@@ -12,10 +12,11 @@ The demo runs on a team laptop. A browser handles drawing, player controls, race
 | TypeScript / Vite | 7.0.2 / 8.3.8 | Strict TypeScript, browser development server and build |
 | HTML Canvas, native DOM and browser speech synthesis | Browser APIs | Drawing and sprites, forms and dialogs, spoken captions |
 | Express | 5.3.0 | Local server and OpenAI boundary |
+| tsx | 4.23.15 in the committed lockfile | Runs the local TypeScript server, including watch mode. Retained by the team in the [December 10 pet-creation design review](aidlc-docs/construction/plans/u-01-pet-creation-amendment-design-questions.md). |
 | Vitest / fast-check | 5.1.1 / 4.11.0 | Unit tests and generated tests for calculation and data invariants |
 | Playwright Test | 1.65.1 | Browser tests for drawing, review, race, and results |
 
-The exact packages installed together under Node 24.22.3 with strict engine checks in an isolated macOS test. TypeScript compiled a sample, Vite built it, Express registered a route, and Vitest ran a fast-check property. Playwright opened local Chrome and checked a 2D canvas, a modal dialog, and the speech synthesis interface. Audible playback and microphone capture still need a check on the demo laptop. [Node release](https://nodejs.org/en/blog/release/v24.22.3) · [Vite requirements](https://vite.dev/guide/) · [Vitest requirements](https://vitest.dev/guide/) · [Playwright requirements](https://playwright.dev/docs/intro)
+The packages originally selected in Inception installed together under Node 24.22.3 with strict engine checks in an isolated macOS test. TypeScript compiled a sample, Vite built it, Express registered a route, and Vitest ran a fast-check property. Playwright opened local Chrome and checked a 2D canvas, a modal dialog, and the speech synthesis interface. The later addition of `tsx` and the revised launch commands need a check on the target setup. Audible playback and microphone capture still need a check on the demo laptop. [Node release](https://nodejs.org/en/blog/release/v24.22.3) · [Vite requirements](https://vite.dev/guide/) · [Vitest requirements](https://vitest.dev/guide/) · [Playwright requirements](https://playwright.dev/docs/intro)
 
 ### Frontend
 
