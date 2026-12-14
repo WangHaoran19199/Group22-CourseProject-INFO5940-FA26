@@ -15,6 +15,27 @@ const drawLine = async (page: Page, y: number) => {
   await page.mouse.up();
 };
 
+async function failNextPetRequest(
+  page: Page,
+  operation: 'interpret' | 'generateSprite',
+  category: 'provider' | 'network',
+) {
+  await page.evaluate(async ({ operation, category, modulePath }) => {
+    const { MockPetApi } = await import(modulePath) as typeof import('../../src/browser/client/pet-api');
+    const original = MockPetApi.prototype[operation];
+    let failed = false;
+    Object.defineProperty(MockPetApi.prototype, operation, {
+      value: new Proxy(original, {
+        apply(target, receiver, args) {
+          if (failed) return Reflect.apply(target, receiver, args);
+          failed = true;
+          return Promise.resolve({ ok: false, error: { operation, category, message: 'Something went wrong.' } });
+        },
+      }),
+    });
+  }, { operation, category, modulePath: '/client/pet-api.ts' });
+}
+
 test('start screen explains the game and that drawing is optional', async ({ page }) => {
   await page.goto('/');
   await expect(page.getByTestId('how-to-play')).toContainText('Race');
@@ -118,6 +139,56 @@ test('text alone: describe, send, check, ready', async ({ page }) => {
   await expect(page.getByTestId('sprite-origin')).toContainText('generated');
 });
 
+test('failed interpretation keeps the description and points to Create pet', async ({ page }) => {
+  await page.goto('/');
+  await failNextPetRequest(page, 'interpret', 'provider');
+  await page.getByTestId('start-create').click();
+  await page.getByTestId('next-draw').click();
+  const description = 'A green dog with four legs';
+  const input = page.getByTestId('text-input');
+  await input.fill(description);
+  await page.getByTestId('next-describe').click();
+
+  const create = page.getByRole('button', { name: 'Create pet', exact: true });
+  const error = page.getByRole('alert');
+  await create.click();
+  await expect(error).toHaveText('We couldn’t interpret your pet. Select Create pet to try again.');
+  await expect(create).toBeEnabled();
+
+  await page.getByTestId('step-describe').getByRole('button').click();
+  await expect(input).toHaveValue(description);
+  await page.getByTestId('next-describe').click();
+  await create.click();
+  await expect(page.getByTestId('appearance')).toHaveValue(description);
+  await page.getByTestId('step-send').getByRole('button').click();
+  await expect(error).toBeEmpty();
+});
+
+test('failed image generation keeps the edited card and points to Confirm pet', async ({ page }) => {
+  await page.goto('/');
+  await failNextPetRequest(page, 'generateSprite', 'network');
+  await page.getByTestId('start-create').click();
+  await page.getByTestId('next-draw').click();
+  await page.getByTestId('text-input').fill('A blue cat with four legs');
+  await page.getByTestId('next-describe').click();
+  await page.getByTestId('submit').click();
+
+  const name = page.getByTestId('name');
+  const confirm = page.getByRole('button', { name: 'Confirm pet', exact: true });
+  const error = page.getByTestId('review-screen').locator('[role="alert"]');
+  await name.fill('Bluebell');
+  await confirm.click();
+  await expect(error).toHaveText('We couldn’t create your pet’s image. Select Confirm pet to try again.');
+  await expect(confirm).toBeEnabled();
+  await expect(name).toBeEnabled();
+  await expect(name).toHaveValue('Bluebell');
+
+  await confirm.click();
+  await expect(page.getByTestId('ready-name')).toContainText('Bluebell');
+  await expect(page.getByTestId('sprite-origin')).toHaveText('Artwork: generated');
+  await expect(error).toBeEmpty();
+});
+
 test('leaving confirmation unlocks editing and prevents an old result from opening Ready', async ({ page }) => {
   await page.clock.install();
   await page.goto('/');
@@ -147,6 +218,7 @@ test('leaving confirmation unlocks editing and prevents an old result from openi
 
   await page.getByTestId('step-check').getByRole('button').click();
   await expect(name).toBeEnabled();
+  await expect(page.getByTestId('review-screen').getByRole('alert')).toBeEmpty();
   await name.fill('Bluebell');
   await confirm.click();
   await expect(page.getByTestId('ready-name')).toContainText('Bluebell');
@@ -256,6 +328,64 @@ test('stroke eraser and clear canvas; drawing becomes the sprite', async ({ page
   await page.getByTestId('confirm').click();
   await expect(page.getByTestId('sprite-origin')).toContainText('drawing');
   await expect(page.getByTestId('motion')).toContainText('It hops');
+});
+
+test('Undo keeps the earlier stroke in the canvas and confirmed artwork', async ({ page }) => {
+  await page.goto('/');
+  await page.getByTestId('start-create').click();
+  const undo = page.getByRole('button', { name: 'Undo', exact: true });
+  await expect(undo).toBeDisabled();
+  await drawLine(page, 100);
+  await page.getByTestId('color-red').click();
+  await drawLine(page, 220);
+  await expect(page.getByTestId('stroke-count')).toHaveText('2 strokes');
+
+  await undo.click();
+  await expect(page.getByTestId('stroke-count')).toHaveText('1 stroke');
+  const pixels = await page.getByTestId('drawing-canvas').evaluate((node) => {
+    const canvas = node as HTMLCanvasElement;
+    const box = canvas.getBoundingClientRect();
+    const context = canvas.getContext('2d')!;
+    const x = Math.round(150 * canvas.width / box.width);
+    return [100, 220].map((y) => {
+      const canvasY = Math.round(y * canvas.height / box.height);
+      return [...context.getImageData(x, canvasY, 1, 1).data];
+    });
+  });
+  expect(pixels).toEqual([[26, 26, 46, 255], [255, 255, 255, 255]]);
+
+  await page.getByTestId('next-draw').click();
+  await page.getByTestId('next-describe').click();
+  await page.getByTestId('submit').click();
+  await page.getByTestId('conflict-movement').getByLabel('It hops').check();
+  await page.getByTestId('confirm').click();
+  await expect(page.getByTestId('sprite-origin')).toHaveText('Artwork: drawing');
+  const artwork = await page.getByTestId('confirmed-sprite').evaluate(async (node) => {
+    const img = node as HTMLImageElement;
+    await img.decode();
+    const canvas = document.createElement('canvas');
+    canvas.width = img.naturalWidth;
+    canvas.height = img.naturalHeight;
+    const context = canvas.getContext('2d')!;
+    context.drawImage(img, 0, 0);
+    const data = context.getImageData(0, 0, canvas.width, canvas.height).data;
+    let ink = 0;
+    let red = 0;
+    for (let i = 0; i < data.length; i += 4) {
+      if (data[i + 3] !== 255) continue;
+      if (data[i] === 26 && data[i + 1] === 26 && data[i + 2] === 46) ink++;
+      if (data[i] === 230 && data[i + 1] === 57 && data[i + 2] === 70) red++;
+    }
+    return { ink, red };
+  });
+  expect(artwork.ink).toBeGreaterThan(0);
+  expect(artwork.red).toBe(0);
+
+  await page.getByTestId('step-draw').getByRole('button').click();
+  await undo.click();
+  await expect(undo).toBeDisabled();
+  await expect(page.getByTestId('next-draw')).toHaveText('Skip drawing');
+  await expect(page.getByTestId('step-ready').getByRole('button')).toBeDisabled();
 });
 
 test('wings that cannot fly need an answer before confirming', async ({ page }) => {

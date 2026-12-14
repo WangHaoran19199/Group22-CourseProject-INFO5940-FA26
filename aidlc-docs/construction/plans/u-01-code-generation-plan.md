@@ -37,3 +37,34 @@
 ### Property-based testing
 
 Layer generated examples over the existing unit tests where the approved partial rules apply. The recorder test will verify the application-owned audio transport round trip (PBT-02). Exercise stable selection of matching artwork and retain existing habit invariants (PBT-03). Use bounded byte arrays and valid domain fixtures (PBT-07), retain fast-check's shrinking and seed reporting (PBT-08), and run them with Vitest (PBT-09). The prior review found no committed CI evidence. The amendment records local results within PR #2. The Resiliency and Security Baselines remain disabled, and NFR-04 still applies.
+
+## Affected-file plan for the PR #3 follow-up
+
+**Status** — Group 22 approved all six steps in [answer A](pr3-follow-up-code-generation-questions.md) and [approved the implemented changes](pr3-follow-up-code-review-questions.md). Canvas Undo and the two creation retry messages are in the local working tree on `fix/pet-creation-review-fixes-dec10`. The changes fit the browser Pet and UI components in U-01 and use the existing `PetApi`, `OperationError`, drawing export, and confirmation contracts. Ready through race results is assigned to the next Construction work beyond US-01 through US-05. [Requirements](../../inception/requirements/pr3-follow-up-requirements.md) · [Approved workflow](../../inception/plans/execution-plan.md#pr-3-follow-up-execution-plan)
+
+### Design decisions
+
+- **Undo removes the latest visible stroke.** Use the current stroke list in drawing order. Redraw and notify the creation view through the change callback used by the eraser and Clear Canvas. This refreshes the stroke count and progress guards, and the existing export reads the same updated list. If Undo removes an active stroke, end it so it cannot receive later pointer updates.
+- **Retry guidance belongs beside the existing action.** For a failed interpretation request on Send, use “We couldn’t interpret your pet. Select Create pet to try again.” For a failed image request on Check, use “We couldn’t create your pet’s image. Select Confirm pet to try again.” Use the screen's request context for provider and network failures. Preserve specific input and conflict guidance and suppression of superseded results. Keep the drawing, description, transcript, and card edits available for retry.
+- **Test failures at the mock boundary.** Intercept a single method call on the browser's `MockPetApi` from the Playwright test. On retry, call through to the original mock implementation. Keep failure injection in test code.
+
+### Implementation and verification
+
+1. [x] **Drawing behavior · US-01, FR-01.** Update `src/browser/pet/drawing-pad.ts`. Remove the last visible stroke when present, end it if still active, redraw, and notify once. An empty Undo does nothing. Retain existing eraser, Clear Canvas, and export behavior.
+2. [x] **Draw toolbar and retry messages · US-01, US-03, US-05, US-14.** Update `src/browser/ui/pet-creation-view.ts`. Add a native **Undo** button with a stable test ID beside Clear Canvas and refresh its disabled state from the stroke count. In Send and Check, display the appropriate retry guidance for interpretation or image generation. Keep alert regions, loading controls, state retention, field validation, and cancellation paths working through the existing flow.
+3. [x] **Drawing invariant · NFR-06.** Add `tests/unit/drawing-pad.test.ts` with a small canvas fixture and fast-check. Generate valid stroke sequences, including the empty case and repeated Undo. Check the surviving drawing order and count through the real pad and verify that an empty Undo emits no change. Keep the existing stroke-helper tests.
+4. [x] **Player journeys · NFR-04, NFR-06.** Extend `tests/e2e/pet-creation.spec.ts`. Verify that Undo removes the second of two distinguishable strokes, that the confirmed sprite contains only the first, and that Undo is disabled on an empty canvas. Inject one interpretation failure and one image failure. Verify the alert text, enabled retry action, retained inputs or card edits, and successful recovery. Keep existing coverage for conflicts and abandoned confirmation and check that superseded work stays silent.
+5. [x] **Branch verification.** TypeScript and the build passed with Node.js 24, and all 52 unit tests passed with Vitest's thread pool. Playwright discovered 16 scenarios. Windows blocked its automated launcher, so the drawing and both retry journeys were verified in a local browser with mock data. [Verification results](../u-01/code/pet-creation-summary.md#pr-3-follow-up-verification)
+6. [x] **Handoff and code review.** Updated the frontend design and code summary, reviewed the delivered behavior against the approved requirements and story criteria, recorded the results in the audit and state, and presented the changes for [team code review](pr3-follow-up-code-review-questions.md). Full U-01 Build and Test follows completion of the unit.
+
+### Extension checks
+
+| Rule | How this plan addresses it |
+| --- | --- |
+| PBT-02 | Inapplicable. Undo removes a stroke and the existing cropped raster export is lossy. Neither change introduces a conversion with a logical inverse. |
+| PBT-03 | Check deletion of the latest stroke and preservation of the contents and order of earlier strokes in Step 3. Verify retry copy in the browser journeys. |
+| PBT-07 | Generate bounded canvas coordinates and valid brush and color choices, with empty and nonempty sequences. |
+| PBT-08 | Use fast-check's standard shrinking and failure output in the existing test runner. Record local results and any remaining CI evidence gap. |
+| PBT-09 | Use the existing Vitest and fast-check configuration. |
+
+The Resiliency and Security Baselines are disabled. NFR-04 continues to govern player input and error handling.

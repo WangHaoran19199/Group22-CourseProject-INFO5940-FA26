@@ -72,3 +72,39 @@ Map each story to this primary player. Use motivations, context, and needs groun
 Later design work will specify the initial habit catalog, trigger ties, effect sizes and durations, cheering during a pause, thresholds for live highlights, freshness and finish cutoffs, and final upload and recording limits. Keep those values open when writing acceptance criteria.
 
 Live checks will establish team-account model access, actual latency and charges, sprite wait time, microphone capture, available voices, and audible playback on the demo laptop. A possible switch to Luna for commentary depends on that evidence. The approved testing strategy uses mocks for routine work.
+
+## PR #3 follow-up story plan
+
+Use the approved player-journey format and [casual-player persona](../user-stories/personas.md) for the [two approved creation changes](../requirements/pr3-follow-up-requirements.md). Keeping the checks in US-01, US-03, and US-05 lets the team verify them in the creation flow. Cross-reference US-14 for the two creation recovery scenarios so its wider restart story remains traceable.
+
+- [x] Assess the two approved changes and trace them to the existing stories and persona.
+- [x] Prepare the story update plan and request approval.
+- [x] Record approval of this plan.
+- [x] Add observable criteria to US-01 for undoing a stroke and confirming the resulting artwork.
+- [x] Add observable criteria to US-03 and US-05 for operation-specific messages, retained input or card edits, and successful retry. Trace those checks to FR-09 and US-14.
+- [x] Verify the criteria against the approved addendum, persona, and INVEST principles. Present the story updates for review.
+- [x] Record approval of the updated stories.
+
+### Question 3
+
+How should the two approved creation changes be represented in the stories?
+
+A) Approve the plan. Add the checks to the existing creation stories and cross-reference US-14 for recovery.
+
+B) Request changes to the story IDs, acceptance coverage, or plan. Describe the change below.
+
+C) Other (describe your decision after the answer tag below).
+
+[Answer]: A
+
+### Question 4
+
+How should the team proceed after reviewing the updated [story criteria](../user-stories/stories.md) and the [player persona](../user-stories/personas.md)?
+
+A) Approve the story updates for the two creation fixes and continue to Workflow Planning.
+
+B) Request changes to a story or acceptance criterion. Describe the change below.
+
+C) Other (describe your decision after the answer tag below).
+
+[Answer]: A

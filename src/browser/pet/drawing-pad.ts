@@ -1,4 +1,4 @@
-// Canvas drawing pad with a pen, a stroke eraser and Clear Canvas (US-01).
+// Canvas drawing pad with a pen, a stroke eraser, Undo and Clear Canvas (US-01).
 // Exports the visible strokes as a transparent, cropped PNG for the sprite.
 
 import { LIMITS, type Drawing } from '../../shared/pet';
@@ -34,6 +34,14 @@ export class DrawingPad {
 
   get strokeCount(): number {
     return this.strokes.length;
+  }
+
+  undo(): void {
+    const stroke = this.strokes.pop();
+    if (!stroke) return;
+    if (this.active === stroke) this.active = null;
+    this.redraw();
+    this.onChange?.();
   }
 
   clear(): void {

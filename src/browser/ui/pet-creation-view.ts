@@ -101,6 +101,7 @@ export class PetCreationView {
   private readonly brushButtons: HTMLButtonElement[];
   private readonly swatches: HTMLButtonElement[];
   private readonly eraserButton: HTMLButtonElement;
+  private readonly undoButton: HTMLButtonElement;
   private readonly strokeBadge: HTMLElement;
   private readonly drawNext: HTMLButtonElement;
   private readonly textInput: HTMLTextAreaElement;
@@ -179,6 +180,7 @@ export class PetCreationView {
       h('button', { type: 'button', class: 'swatch', style: `--swatch: ${c.value}`, title: c.name, 'aria-label': `${c.name} color`, 'data-testid': `color-${c.name.toLowerCase()}`, 'aria-pressed': String(c.value === this.pad.color), onclick: () => this.setColor(c.value) }),
     );
     this.eraserButton = h('button', { type: 'button', class: 'btn btn-tool', text: 'Stroke eraser', 'aria-pressed': 'false', 'data-testid': 'eraser', onclick: () => this.setTool('eraser') });
+    this.undoButton = h('button', { type: 'button', class: 'btn btn-tool', text: 'Undo', 'data-testid': 'draw-undo', onclick: () => this.pad.undo() });
     this.strokeBadge = h('span', { class: 'badge', 'data-testid': 'stroke-count' });
     this.drawNext = h('button', { type: 'button', class: 'btn btn-primary', 'data-testid': 'next-draw', onclick: () => this.go('describe') }, speedLines(), 'Skip drawing');
     this.screens.draw = this.screen(
@@ -194,7 +196,13 @@ export class PetCreationView {
           h('div', { class: 'toolbar', role: 'group', 'aria-label': 'Brush' }, ...this.brushButtons, h('span', { class: 'tool-sep', 'aria-hidden': 'true' }), this.eraserButton),
           h('div', { class: 'palette', role: 'group', 'aria-label': 'Color', 'data-testid': 'palette' }, ...this.swatches),
           h('div', { class: 'pad-frame' }, canvas),
-          h('div', { class: 'toolbar' }, h('button', { type: 'button', class: 'btn btn-tool', text: 'Clear canvas', 'data-testid': 'clear', onclick: () => this.pad.clear() }), this.strokeBadge),
+          h(
+            'div',
+            { class: 'toolbar' },
+            this.undoButton,
+            h('button', { type: 'button', class: 'btn btn-tool', text: 'Clear canvas', 'data-testid': 'clear', onclick: () => this.pad.clear() }),
+            this.strokeBadge,
+          ),
         ),
         h(
           'aside',
@@ -438,6 +446,7 @@ export class PetCreationView {
 
   private refreshInputs(): void {
     const n = this.pad.strokeCount;
+    this.undoButton.disabled = n === 0;
     this.strokeBadge.textContent = n === 0 ? 'Empty' : `${n} stroke${n === 1 ? '' : 's'}`;
     this.strokeBadge.classList.toggle('badge-on', n > 0);
     this.setLabel(this.drawNext, n > 0 ? 'Next' : 'Skip drawing');
@@ -476,8 +485,9 @@ export class PetCreationView {
     this.submitButton.disabled = this.submission !== undefined || parts.length === 0;
   }
 
-  private showError(target: HTMLElement, error: OperationError | null): void {
-    target.textContent = error ? error.message : '';
+  private showError(target: HTMLElement, error: OperationError | null, retryMessage?: string): void {
+    const canRetry = error?.category === 'provider' || error?.category === 'network';
+    target.textContent = (canRetry ? retryMessage : undefined) ?? error?.message ?? '';
   }
 
   private setBusy(button: HTMLButtonElement, label: string | null): void {
@@ -580,7 +590,9 @@ export class PetCreationView {
     this.releaseSubmission();
     this.renderSend();
     if (!result.ok) {
-      if (result.error.category !== 'superseded') this.showError(this.sendError, result.error);
+      if (result.error.category !== 'superseded') {
+        this.showError(this.sendError, result.error, 'We couldn’t interpret your pet. Select Create pet to try again.');
+      }
       return;
     }
     this.sentKey = submission.inputKey;
@@ -718,7 +730,13 @@ export class PetCreationView {
     this.setBusy(this.confirmButton, null);
     if (!result.ok) {
       if (this.service.current) this.renderCard(this.service.current);
-      if (result.error.category !== 'superseded') this.showError(this.reviewError, result.error);
+      if (result.error.category !== 'superseded') {
+        this.showError(
+          this.reviewError,
+          result.error,
+          needsArtwork ? 'We couldn’t create your pet’s image. Select Confirm pet to try again.' : undefined,
+        );
+      }
       return;
     }
     this.confirmed = result.value;

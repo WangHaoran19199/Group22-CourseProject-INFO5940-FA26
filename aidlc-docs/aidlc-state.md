@@ -5,7 +5,7 @@
 - **Repository** — Group22-CourseProject-INFO5940-FA26
 - **Project type** — Greenfield
 - **Start date** — 2026-11-21T21:06:20Z
-- **Current stage** — Construction in progress for U-01. The six pet-creation fixes are implemented, verified on Windows, and approved in the US-01 through US-05 code review. The amendment is ready for the follow-up pull request.
+- **Current stage** — Group 22 approved the PR #3 creation follow-up code and verification. The changes are in the local working tree. Type checking, the build, and 52 unit tests passed. The local browser verified the affected flows. An automated Playwright run remains pending because the launcher returned `spawn EPERM`. Start Race through results is scheduled for the next Construction work beyond US-01 through US-05.
 - **Last completed stage** — Units Generation, approved by Group 22 on November 24, 2026.
 - **Milestone review** — The [final A–E check](audit.md#final-milestone-check) is complete. Group 22 approved Inception and authorized publication to GitHub. Canvas submission is a separate team action.
 
@@ -90,10 +90,28 @@ The approved Construction forecast selects Functional Design, NFR Requirements, 
 - Infrastructure Design is skipped by the execution plan for the local deployment.
 - [ ] Build and Test after U-01 implementation is complete.
 
+### PR #3 follow-up
+
+- [x] Inspect the active branch and identify the existing creation and Ready behavior.
+- [x] Document the proposed requirements and their effect on the approved stories in the [requirements addendum](inception/requirements/pr3-follow-up-requirements.md).
+- [x] Record explicit [requirements approval](inception/requirements/pr3-follow-up-requirements-questions.md) for Undo and step-specific creation errors.
+- [x] Assess the story impact and prepare the [story update plan](inception/plans/story-generation-plan.md#pr-3-follow-up-story-plan).
+- [x] Approve the story plan for the two creation changes.
+- [x] Update the affected user stories.
+- [x] Obtain [approval of the updated stories](inception/plans/story-generation-plan.md#question-4).
+- [x] Prepare the [follow-up execution plan](inception/plans/execution-plan.md#pr-3-follow-up-execution-plan).
+- [x] Approve the [follow-up workflow](inception/plans/pr3-follow-up-workflow-questions.md).
+- [x] Prepare the [affected-file code-generation plan](construction/plans/u-01-code-generation-plan.md#affected-file-plan-for-the-pr-3-follow-up).
+- [x] Approve the [code-generation plan](construction/plans/pr3-follow-up-code-generation-questions.md).
+- [x] Implement and verify the follow-up on the active branch. [Verification results](construction/u-01/code/pet-creation-summary.md#pr-3-follow-up-verification)
+- [x] Record [team code review approval](construction/plans/pr3-follow-up-code-review-questions.md).
+
 ## Handoff for the next context
 
 Group 22 approved the [unit definition](inception/application-design/unit-of-work.md), [dependency matrix](inception/application-design/unit-of-work-dependency.md), and [story map](inception/application-design/unit-of-work-story-map.md). U-01 contains all 14 stories. PR #2 covers only US-01 through US-05.
 
-The team selected [option A](construction/plans/pr2-pet-creation-review-questions.md) for the amendment and approved the [design](construction/plans/u-01-pet-creation-amendment-design-questions.md), [code-generation plan](construction/plans/u-01-pet-creation-code-generation-questions.md), and [amended code and verification](construction/plans/u-01-pet-creation-code-review-questions.md). The next handoff is to commit the amendment on `fix/pet-creation-review-fixes-dec10` and open its follow-up pull request into `feature/pet-creation`. Keep the December 5 proposal, December 10 reconstruction, and later approvals at their actual dates.
+The team selected [option A](construction/plans/pr2-pet-creation-review-questions.md) for the previous amendment and approved the [design](construction/plans/u-01-pet-creation-amendment-design-questions.md), [code-generation plan](construction/plans/u-01-pet-creation-code-generation-questions.md), and [amended code and verification](construction/plans/u-01-pet-creation-code-review-questions.md). Group 22 [approved the PR #3 follow-up](construction/plans/pr3-follow-up-code-review-questions.md) on `fix/pet-creation-review-fixes-dec10`. Commit and push the local follow-up to update PR #3. The full Playwright suite can be verified where its child processes can launch.
+
+**Next Construction work beyond US-01 through US-05** — Implement [Start Race from Ready](inception/requirements/pr3-follow-up-requirements.md#construction-handoff--start-race-from-ready) within U-01. Carry the confirmed pet card and sprite into Session, run the race, and show the engine's finish order. Verify the complete journey in mock mode with a newly created pet and a prepared example.
 
 Keep application code in the repository and AI-DLC documentation under `aidlc-docs/`. Use repository-relative paths and redact personal machine paths from audit quotes.

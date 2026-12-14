@@ -855,3 +855,231 @@ Question 4
 **Context**: The approved scope ends at pet creation and confirmation. U-01 remains in Construction.
 
 ---
+
+## PR 3 follow-up request
+
+**Timestamp**: 2026-12-13T19:44:24Z
+
+**User Input**:
+
+```text
+using AI-DLC, please help me amend this branch based on a comment the team left for its PR: "
+
+I tested PR [#2](https://github.com/WangHaoran19199/Group22-CourseProject-INFO5940-FA26/pull/2) and PR [#3](https://github.com/WangHaoran19199/Group22-CourseProject-INFO5940-FA26/pull/3) in mock mode. Here are three follow-up suggestions.
+
+1. Connect Ready to the race. I reached Ready in both versions. A Start Race button would let players go from creating a pet to racing and seeing the results in one flow.
+2. Add Undo to the drawing canvas. The eraser and Clear canvas controls are already there. Undo would make it easier to fix a single accidental stroke. This fits the separate Undo follow-up mentioned in PR [**Fix PR #2 pet creation issues and reconcile AI-DLC records** #3](https://github.com/WangHaoran19199/Group22-CourseProject-INFO5940-FA26/pull/3).
+3. Make the error messages more specific. I simulated one failed description request and one failed image request. Both worked after retrying, but both showed the same generic error. It would help to name the step that failed and tell players which button to click next, such as Create pet or Confirm pet.
+
+"
+```
+
+**AI Response**: Resumed U-01 on `fix/pet-creation-review-fixes-dec10`. The branch was clean at `dfa4225` and matched the available origin tracking ref. The existing TypeScript application implements creation and confirmation. Ready has no race handler, and the branch has no race engine or results view. The approved Application Design and U-01 artifacts cover the existing system and intended race boundaries, so this continuation uses them for impact analysis.
+
+**Context**: Workspace Detection and Requirements Analysis for the PR #3 follow-up. The initial workflow welcome was displayed at kickoff. Resiliency and Security Baselines are disabled and skipped. Partial Property-Based Testing remains configured. Requirements Analysis has no implementation-level PBT checks.
+
+---
+
+## PR 3 follow-up requirements approval requested
+
+**Timestamp**: 2026-12-13T19:45:39Z
+
+**AI Response**: Prepared and validated the [requirements addendum](inception/requirements/pr3-follow-up-requirements.md) and updated the state tracker. The proposal carries the confirmed pet from Ready to the local race and official rankings, adds single-stroke Undo, and names the two failed creation operations with their retry buttons. Undo adds a capability to FR-01 and US-01. The race and recovery checks refine existing requirements and stories.
+
+**Approval prompt**: Review the proposed requirements. In the approval record, select A to approve and continue to User Stories planning, or B to request changes.
+
+**Context**: Requirements Analysis review. The approved requirements and story baselines remain intact pending approval. Resiliency and Security Baselines are disabled. PBT-02, PBT-03, PBT-07, PBT-08, and PBT-09 are not applicable to this requirements gate, and partial property-based testing remains configured for applicable later stages.
+
+---
+
+## PR 3 follow-up repository location check
+
+**Timestamp**: 2026-12-13T21:04:56Z
+
+**User Input**: "are these in the repo? AL-DLC seem to require that"
+
+**AI Response**: Confirmed that the requirements addendum and approval question file are in the local repository under `aidlc-docs/inception/requirements/` on `fix/pet-creation-review-fixes-dec10`. Both are new, untracked files. The state and audit updates are local edits. Nothing from this follow-up has been committed or pushed.
+
+**Context**: Requirements Analysis review remains pending.
+
+---
+
+## PR 3 follow-up requirements decision
+
+**Timestamp**: 2026-12-13T21:15:59Z
+
+**User Input**: "answered, please provide your insights and help us reconsider the first item. does doing it now go beyond the scope of US-01 to US-05?"
+
+**Team answer**:
+
+```text
+[Answer]: B. Go ahead with canvas undo and step-specific errors, but more consideration must be given to whether to implement the first item now. We have been limiting our work mainly to pet creation, US-01 to US-05. Would making the fix now exceed this scope?
+```
+
+**AI Response**: Recorded explicit approval to proceed with Undo and creation-step retry messages. Race integration remains open. The previous slice ended at the confirmed-pet handoff. On this branch, Start Race through results would require US-06 race behavior and US-11 ranking, plus US-07 if the approved cheer is included. Recommended making the playable handoff part of the race work and testing it with the existing confirmed card and artwork.
+
+**Context**: U-01, Requirements Analysis approval for the two creation changes. Item 1 awaits a separate scope decision.
+
+---
+
+## PR 3 follow-up story plan approval requested
+
+**Timestamp**: 2026-12-13T21:17:14Z
+
+**AI Response**: Updated the requirements addendum and state to reflect the two approved creation changes and the open race decision. Assessed the story impact and prepared a plan to keep the observable criteria in US-01, US-03, and US-05 with a recovery cross-reference to US-14. Retained the approved story organization and persona.
+
+**Approval prompt**: Review Question 3 in the story plan and choose A to approve the story updates for the two creation fixes, or B to request changes.
+
+**Context**: User Stories planning. The configured extension checks apply in later stages. The Addendum and existing story plan are linked in the state tracker.
+
+---
+
+## PR 3 follow-up story plan approved and race handoff scheduled
+
+**Timestamp**: 2026-12-13T21:29:29Z
+
+**User Input**: "answered, please proceed. please also record for future handoff that the team has decided "**Taking players from Ready** " will be implemented later when the next unit of construction work is carried out (i.e. the next stage implementing parts of the the app beyond US-01 to 05), or remember to record it when the time comes"
+
+**Team answer**:
+
+```text
+[Answer]: A
+```
+
+**AI Response**: Confirmed approval of the two-item story plan and recorded the decision to implement Ready through racing and results in the next Construction work beyond US-01 through US-05. This is a later slice within the approved formal unit U-01.
+
+**Context**: User Stories plan approval and Construction handoff. The current follow-up continues with Canvas Undo and recovery from failed interpretation and image generation.
+
+---
+
+## PR 3 follow-up story updates ready for review
+
+**Timestamp**: 2026-12-13T21:31:01Z
+
+**AI Response**: Added player-observable acceptance criteria to US-01, US-03, and US-05. Cross-referenced the two creation retries from US-14 and updated the FR-09 coverage row. Checked the criteria against the approved addendum and existing persona, verified all 14 story IDs remain present, and recorded the future Ready-to-race work in the requirements addendum and state handoff.
+
+**Approval prompt**: Review the updated story criteria. In Question 4 of the story generation plan, select A to approve and continue to Workflow Planning, or B to request changes.
+
+**Context**: User Stories review. Resiliency and Security Baselines are disabled. No implementation-level property-based testing check applies to these story updates.
+
+---
+
+## PR 3 follow-up stories approved
+
+**Timestamp**: 2026-12-13T21:50:09Z
+
+**User Input**: "answered, please proceed"
+
+**Team answer**:
+
+```text
+[Answer]: A
+```
+
+**AI Response**: Verified Question 4 in the story generation plan. Recorded explicit approval of the added criteria for Canvas Undo, interpreting a pet description, and generating a pet image. Began Workflow Planning for the creation-only follow-up.
+
+**Context**: Approval of the generated user story updates. Ready through race results remains assigned to the next Construction work beyond US-01 through US-05.
+
+---
+
+## PR 3 follow-up workflow approval requested
+
+**Timestamp**: 2026-12-13T21:52:17Z
+
+**AI Response**: Prepared the follow-up execution plan for Canvas Undo and the two creation retries. The work fits the existing drawing pad and creation view, so the proposed next stage is Code Generation planning with branch verification after implementation. Full U-01 Build and Test follows completion of the unit. Checked the workflow diagram structure, file links, and Git diff formatting.
+
+**Approval prompt**: Review the execution plan and select A in the workflow approval file to continue to Code Generation planning. Use B to request changes or C to add a skipped stage.
+
+**Context**: Workflow Planning. Resiliency and Security Baselines are disabled. Partial Property-Based Testing has no implementation-level check at this gate. The Start Race handoff remains scheduled for the next Construction work beyond US-01 through US-05.
+
+---
+
+## PR 3 follow-up workflow approved
+
+**Timestamp**: 2026-12-13T23:52:35Z
+
+**User Input**: "approved, please proceed"
+
+**Team answer**:
+
+```text
+[Answer]: A
+```
+
+**AI Response**: Verified the workflow approval in the repository and began Code Generation planning. The two fixes use the existing drawing pad, creation view, mock client, and test stack. The race handoff remains assigned to the next Construction work.
+
+**Context**: Workflow approval opens the affected-file planning stage.
+
+---
+
+## PR 3 follow-up code-generation plan ready
+
+**Timestamp**: 2026-12-13T23:54:54Z
+
+**AI Response**: Documented the proposed Undo behavior, action-specific retry copy, and test-only failure injection before implementation. Prepared six affected-file steps covering the drawing pad, creation view, generated stroke checks, browser journeys, build and test commands, and handoff. Validated the plan and its links. Application and test changes are pending plan approval.
+
+**Approval prompt**: Review the six steps in the affected-file plan. Select A in the code-generation approval file to approve implementation and branch verification, or B to request changes.
+
+**Context**: Code Generation planning for U-01. The plan records PBT-03, PBT-07, PBT-08, and PBT-09 coverage and the PBT-02 applicability decision. Both baselines are disabled. Race integration remains assigned to the later Construction work.
+
+---
+
+## PR 3 follow-up code-generation plan approved
+
+**Timestamp**: 2026-12-13T23:56:46Z
+
+**User Input**: "answered, please proceed"
+
+**Team answer**:
+
+```text
+[Answer]: A
+```
+
+**AI Response**: Verified explicit approval of all six affected-file steps and began implementing Canvas Undo and the two creation retry messages on the active branch.
+
+**Context**: U-01, creation follow-up. Ready through race results remains assigned to the next Construction work beyond US-01 through US-05.
+
+---
+
+## PR 3 follow-up implemented and ready for code review
+
+**Timestamp**: 2026-12-14T00:05:51Z
+
+**AI Response**: Implemented Undo using the current stroke order and added distinct Create pet and Confirm pet retry guidance. Added generated drawing tests and three Playwright scenarios. Type checking and the production build passed under Node.js 24.22.3. Vitest ran all 52 tests successfully with its thread pool. Playwright discovered all 16 scenarios, but its automated launcher returned spawn EPERM before browser execution. In the local browser, confirmed a drawing after Undo and verified both recovery paths with controlled mock failures. Updated the affected-file plan, frontend design, code summary, and handoff.
+
+**Approval prompt**: Review the implementation and verification results. Select A in the code review file to approve both creation changes, or B to request changes.
+
+**Context**: Code Generation review for this U-01 slice. PBT-02 is inapplicable. PBT-03, PBT-07, PBT-08, and PBT-09 have local evidence as detailed in the code summary, with no committed CI configuration for this suite. Resiliency and Security Baselines are disabled. Full U-01 Build and Test follows completion of the unit.
+
+---
+
+## PR 3 follow-up code review approved
+
+**Timestamp**: 2026-12-14T00:22:11Z
+
+**User Input**: "approved. any work remaining?"
+
+**Team answer**:
+
+```text
+[Answer]: A
+```
+
+**AI Response**: Recorded Group 22's approval of Canvas Undo and the two creation retry messages. The two fixes and AI-DLC records are local changes on the PR #3 branch and are pending commit and push. The approved evidence includes type checking, the build, 52 unit tests, and local mock-browser verification of all three changes. The automated Playwright run remains unverified because Windows returned spawn EPERM before the browser could launch.
+
+**Context**: Code review is complete for this creation slice. Ready through racing and results remains scheduled for the next Construction work beyond US-01 through US-05. Whole-unit Build and Test follows completion of U-01.
+
+---
+
+## PR 3 follow-up publication drafts
+
+**Timestamp**: 2026-12-14T00:23:43Z
+
+**User Input**: "please draft a detailed and human-readable commit message, as well as a new follow-up message for the PR describing our changes here"
+
+**AI Response**: Drafted a commit message and a teammate-facing PR follow-up from the local diff and approved verification record. Both describe Canvas Undo, operation-specific retries, the browser and unit test results, the Playwright launch limitation, and the planned Ready-to-race handoff.
+
+**Context**: Publication preparation for the creation follow-up. The user requested drafts. The branch changes remain local.
+
+---

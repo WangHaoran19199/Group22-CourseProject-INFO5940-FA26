@@ -2,6 +2,8 @@
 
 **Status** — Approved by Group 22 on November 24, 2026, under the [story generation plan](../plans/story-generation-plan.md). The stories describe the required December 16 demo. Their acceptance criteria describe what the team should observe in a future build.
 
+**PR #3 follow-up** — Group 22 [approved](../plans/story-generation-plan.md#question-4) the added Canvas Undo and creation retry criteria. They reflect the [approved requirements addendum](../requirements/pr3-follow-up-requirements.md).
+
 **Player** — All stories follow [Sam, the casual player](personas.md#p-01). The five creation situations belong to this same player. Requirement IDs refer to the [approved requirements](../requirements/requirements.md) and the [clarification record](../requirements/requirement-verification-questions.md).
 
 ## Creation
@@ -16,6 +18,7 @@ As a casual player, I want to start with whatever I have in mind, so I can enter
 
 - A drawing alone, typed text alone, and a drawing with typed text each lead to pet review. Before submitting, I can see which selected inputs will be sent to OpenAI.
 - With two strokes on the canvas, erasing one leaves the other visible. Clear Canvas removes all strokes. If I keep a typed description, I can still submit it on its own.
+- With two distinguishable strokes on the canvas, selecting **Undo** removes the latest stroke and leaves the first visible. If I submit and confirm at that point, the artwork shows only the remaining stroke. If I undo both strokes before submitting, **Undo** is disabled and a blank canvas follows the existing input rules.
 - Choosing a bundled example takes me through the same pet review, confirmation, and race as fresh input.
 
 ### US-02 Describe a pet aloud
@@ -34,7 +37,7 @@ As a casual player, I want to describe my pet aloud and correct what the game he
 
 ### US-03 Settle what the game understood
 
-**Persona** P-01 · **Requirements** FR-02, FR-05, NFR-04, NFR-06
+**Persona** P-01 · **Requirements** FR-02, FR-05, FR-09, NFR-04, NFR-06
 
 As a casual player, I want to correct the pet card and answer questions about conflicting details, so the racer reflects what I meant.
 
@@ -43,6 +46,7 @@ As a casual player, I want to correct the pet card and answer questions about co
 - The card shows the proposed appearance and zero, one, or two special habits. I can correct the interpretation before confirming. A race can start only after confirmation.
 - Given a winged drawing and the description “cannot fly”, I get a focused clarification. If I confirm the wings are decorative, they remain visible and the pet gains no flight behavior.
 - An unsupported effect in a model response cannot enter the confirmed race rules. A pet with no special habits can still be confirmed and raced.
+- If interpreting my pet description fails, the message identifies interpretation and tells me to select **Create pet**. My inputs stay available. When the retry succeeds, the message clears and I reach pet review.
 
 ### US-04 Race my original drawing
 
@@ -57,7 +61,7 @@ As a casual player, I want to recognize my own lines on the track, so the pet I 
 
 ### US-05 See a pet I described take shape
 
-**Persona** P-01 · **Requirements** FR-01, FR-03, NFR-05, NFR-06
+**Persona** P-01 · **Requirements** FR-01, FR-03, FR-09, NFR-05, NFR-06
 
 As a casual player, I want to see the creature I imagined even when I have no drawing, so I can recognize it on the track.
 
@@ -65,6 +69,7 @@ As a casual player, I want to see the creature I imagined even when I have no dr
 
 - For text alone, voice alone, or text and voice together without a drawing, confirming the appearance produces a static, simple hand-drawn-style sprite. In a fixture describing a blue, three-eared pet, those confirmed features can be compared with the displayed sprite.
 - The race animates the same sprite. A later habit-only change reuses the approved artwork without another image-generation request.
+- If generating my pet's image fails, the message identifies image generation and tells me to select **Confirm pet**. My edited card stays available. When the retry succeeds, the message clears and I reach Ready with the confirmed artwork.
 
 ## Racing and commentary
 
@@ -176,6 +181,8 @@ As a casual player, I want to know which step failed and have a way to start ove
 - If a required request fails, the message names the operation and offers restart. For example, a failed sprite request identifies pet image creation, and a failed recap identifies the recap.
 - After restart, I can begin a new creation or select a prepared example. Outstanding text and speech from the failed session cannot appear in the new one.
 
+The creation-specific FR-09 retry checks are in [US-03](#us-03-settle-what-the-game-understood) and [US-05](#us-05-see-a-pet-i-described-take-shape).
+
 ## Requirement coverage
 
 | Requirement | Review topic | Stories |
@@ -188,7 +195,7 @@ As a casual player, I want to know which step failed and have a way to start ove
 | FR-06 | Opening, routine captions, and live highlights | US-08, US-09, US-10 |
 | FR-07 | Spoken commentary and sound controls | US-08, US-10, US-12, US-13 |
 | FR-08 | Official results, grounded recap, and replay | US-11, US-12, US-13 |
-| FR-09 | Failed requests and unavailable speech | US-10, US-14 |
+| FR-09 | Failed requests and unavailable speech | US-03, US-05, US-10, US-14 |
 | NFR-01 | Reproducible engine results and grounded claims | US-06, US-07, US-09, US-11, US-12 |
 | NFR-02 | Timely captions, speech, and ranking | US-08, US-09, US-10, US-11, US-13, US-14 |
 | NFR-03 | Local runtime | US-01, US-06 |
