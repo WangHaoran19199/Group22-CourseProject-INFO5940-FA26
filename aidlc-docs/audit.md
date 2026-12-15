@@ -2490,7 +2490,7 @@ Return the PR link and CI status when complete.
 
 **Timestamp**: 2026-12-15T15:35:22Z (entry recorded at design review preparation)
 
-**Record format**: English summaries of AI-assisted work and decisions. Original prompts and transcripts are omitted for privacy.
+**Record format** — This section summarizes AI-assisted development in English. It preserves the recorded dates, decisions, approval scope and verification limits. It omits verbatim prompts and replies. The [review examples](construction/u-01/code/commentary-summary.md#example-prompts-for-design-review) were prepared after implementation.
 
 Codex assisted Ken with U-01 on feature/commentary-audio from 2b9d536. The [PR #4 review](https://github.com/WangHaoran19199/Group22-CourseProject-INFO5940-FA26/pull/4#pullrequestreview-6354141701) and merge established the baseline. Gameplay tuning remains separate.
 
@@ -2500,7 +2500,11 @@ Codex assisted Ken with U-01 on feature/commentary-audio from 2b9d536. The [PR #
 
 **Timestamp**: 2026-12-15T15:35:22Z
 
-The design limits live calls to two player lead changes per race, starting at two seconds. Reject calls older than three seconds or interrupted by a lead reversal. See [Q14 and Q15](construction/plans/u-01-functional-design-plan.md#commentary-and-audio).
+**Decision** — Starting at 2,000 ms, reserve up to two live requests for passes that move the player into or out of first place. Display a call or start reading it only within 3,000 ms of the pass and while the same racer has held first continuously.
+
+**Rationale** — Early exchanges between opponents could use both requests. Checking only the current leader could revive an outdated call after two reversals.
+
+**Verification** — [Design questions 14 and 15](construction/plans/u-01-functional-design-plan.md#commentary-and-audio) define the thresholds. The [controller tests](../tests/unit/commentary-controller.test.ts) check both boundaries and a lead lost and regained in one update.
 
 ---
 
@@ -2532,7 +2536,9 @@ The original 89 tests, type check and build passed with Node 24.24.0. Automated 
 
 **Timestamp**: 2026-12-15T15:57:46+00:00
 
-Quality review covered deadlines, data minimization, speech availability and the per-race request budget.
+**Recommendation** — Keep the race responsive when narration is slow. For the opening and recap, show a waiting notice after five seconds and stop after fifteen. Skip stale highlights without retrying. Keep captions visible when speech is unavailable.
+
+**Rationale** — One preparation request, two optional highlights and one recap cap commentary at four calls per race. The [quality targets](construction/u-01/nfr-requirements/nfr-requirements.md#commentary-and-audio) also limit what the browser sends to the provider.
 
 ---
 
@@ -2548,7 +2554,11 @@ Ken relayed team approval of the quality requirements, including offline verific
 
 **Timestamp**: 2026-12-15T16:00:19+00:00
 
-Technical review covered validated race evidence, cancellation, browser voice and the existing local server.
+**Decision** — The engine supplies race facts and final positions. The model selects phrasing and recap evidence from a limited set of choices. The browser inserts racer names and manages playback.
+
+**Rationale** — Limiting the wording reduces variety but keeps the model from inventing a winner. A queued cheer can be acknowledged immediately. Only a recorded boost supports a claim that the racer sped up.
+
+**Verification** — The [evidence tests](../tests/unit/commentary-evidence.test.ts) check duplicate names and unused cheers. The [speech tests](../tests/unit/commentary-speech.test.ts) check cancellation and stale playback.
 
 ---
 
@@ -2564,7 +2574,7 @@ Ken relayed team approval of the technical design. Reusing the loopback server r
 
 **Timestamp**: 2026-12-15T16:15:16+00:00
 
-The [implementation plan](construction/plans/u-01-code-generation-plan.md#commentary-and-audio--implementation-plan) defined eleven steps for four user stories.
+The [eleven-step plan](construction/plans/u-01-code-generation-plan.md#commentary-and-audio--implementation-plan) covers opening and routine captions (US-08), live highlights (US-09), speech controls (US-10) and the recap (US-12). It sequences evidence validation and API tests before browser integration so a failed model request can be tested independently of the race.
 
 ---
 
@@ -2596,7 +2606,9 @@ Steps 6–9 connected the controller, voice and UI. Scheduler tests covered timi
 
 **Timestamp**: 2026-12-15T16:27:53+00:00
 
-Steps 10–11 included 108 passing tests, type checking, a production build, simulated HTTP requests and a Chrome walkthrough. Automated browser launch failed. See [remaining checks](construction/u-01/code/commentary-summary.md#open-checks).
+**Verified locally** — All 108 unit and property tests passed. Type checking, the production build, mock HTTP checks and a Chrome walkthrough also passed.
+
+**Open checks** — Playwright failed to launch Chrome, leaving all 30 browser journeys unverified by that suite. The [verification report](construction/u-01/code/commentary-summary.md#open-checks) separates these checks from live voice, model access, latency and cost.
 
 ---
 

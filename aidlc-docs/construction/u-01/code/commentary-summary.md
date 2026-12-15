@@ -31,3 +31,49 @@ Real browser audio, no-voice device behavior, complete viewport journeys, precis
 ## Code review
 
 Ken relayed team approval for PR preparation at ed9c3b9. The remaining checks above stay open. No GitHub approval or whole-unit sign-off is implied.
+
+## Follow-up Chrome checks
+
+Two additional automated walkthroughs used an already open Chrome session with simulated commentary and audio. In the first race, the player muted speech, saw the snack caption and queued a cheer. The official result and recap both recorded a boost. Replay preserved mute and replaced the recap with the new opening. In the second race, both the result and recap reported an unused cheer. Both recaps named the official winner. These walkthroughs leave the 30 Playwright cases outstanding.
+
+## Example prompts for design review
+
+These examples were written after implementation from the game rules and test cases. They illustrate how to review the design. They are not a transcript of development.
+
+### Which passes deserve live commentary? · US-09
+
+**Example prompt**
+
+> We can request two live calls per race. Compare using them on the first two passes with saving them for changes in the player’s lead. Which rule would you recommend, and what would a player miss?
+
+**Recommendation**
+
+Save both calls for moments when the player takes or loses first place, starting at 2.000 seconds. This leaves some races without a live call, but two opponents swapping places cannot use up the player’s highlights.
+
+**Check** — A qualifying pass at 1,999 ms uses no request. At 2,000 ms it can use one. Delivering the same event twice must use only one request.
+
+### Is a delayed call still accurate? · US-09 and US-10
+
+**Example prompt**
+
+> A player takes first, loses it and regains it before the original call arrives. Is checking the current leader enough? Give a rule for both the caption and the voice.
+
+**Recommendation**
+
+Show or start reading a call only within three seconds of the pass and only if the same racer has held first continuously. Check again when the speaker becomes free. A reversal permanently invalidates the earlier call, even if the same racer leads again.
+
+**Check** — With an uninterrupted lead, accept a call at 3,000 ms and discard it at 3,001 ms. Repeat with a reversal during the wait. The earlier call must stay silent and off screen.
+
+### What can the recap say about a cheer? · US-08 and US-12
+
+**Example prompt**
+
+> A player cheers during a snack stop. The racer is still waiting for the boost when the race ends. What can we say in the caption and recap, and which events support each claim?
+
+**Recommendation**
+
+Acknowledge the queued cheer immediately. Describe a speed boost only after the engine records its start. If the race ends first, report that the cheer was accepted without a boost. Use the official order for the winner and avoid attributing the win to the cheer.
+
+**Check** — Compare rounds with no cheer, a queued cheer, a boost cut short at the finish and a completed boost. Each recap should match its event log.
+
+See the [controller tests](../../../../tests/unit/commentary-controller.test.ts), [speech tests](../../../../tests/unit/commentary-speech.test.ts) and [race evidence rules](../../../../src/browser/engine/types.ts).
