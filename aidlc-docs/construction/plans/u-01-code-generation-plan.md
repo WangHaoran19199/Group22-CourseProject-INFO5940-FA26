@@ -211,7 +211,7 @@ Use these checks alongside the numbered steps. Check a story only after its impl
 
 ### PBT Compliance
 
-Partial enforcement applies. The following checks cover [all identified properties](../u-01/functional-design/business-rules.md#testable-properties) at planning time. See the [generation assessment](../u-01/code/race-session-summary.md#review-inventory-and-pbt-compliance) for local execution evidence. Remote CI remains unverified. The optional Resiliency and Security Baselines stay disabled. Required recovery and NFR-04 remain in scope.
+Partial enforcement applies. The following checks cover [all identified properties](../u-01/functional-design/business-rules.md#testable-properties) at planning time. See the [generation assessment](../u-01/code/race-session-summary.md#review-inventory-and-pbt-compliance) for local execution evidence. The first [remote quality run](https://github.com/WangHaoran19199/Group22-CourseProject-INFO5940-FA26/actions/runs/49488898281) passed on `9af45ad` after individual approval. The optional Resiliency and Security Baselines stay disabled. Required recovery and NFR-04 remain in scope.
 
 | Rule | Plan assessment | Required work in Part 2 |
 | --- | --- | --- |

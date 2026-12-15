@@ -2471,3 +2471,17 @@ Return the PR link and CI status when complete.
 **Context**: Delivery checks for Race and Session only. Partial PBT retained. Disabled Resiliency and Security Baselines remain skipped. Team review and whole-unit Build and Test remain open.
 
 ---
+
+## Race and Session pull request opened
+
+**Timestamp**: 2026-12-15T07:33:01Z
+
+**User Input**: [Authorization and requested PR contents](#race-and-session-pull-request-authorization).
+
+**AI Response**: Verified the staged file list, contents and whitespace, committed [9af45ad](https://github.com/WangHaoran19199/Group22-CourseProject-INFO5940-FA26/commit/9af45ad88be3a3569ac9057aaebc57cb9f56436f) and pushed feature/race-session to origin. The GitHub integration returned HTTP 403 on PR creation. Confirmed the local GitHub CLI account ClaireM7 and no existing PR for this branch, then opened [PR #4](https://github.com/WangHaoran19199/Group22-CourseProject-INFO5940-FA26/pull/4) as a non-draft against main with the requested title, English review notes, verification evidence, limitations, mock handoff and local commands. GitHub reported OPEN, MERGEABLE, 53 changed paths and base c9283fc. The untracked image remains local.
+
+**Verification**: GitHub Actions [quality](https://github.com/WangHaoran19199/Group22-CourseProject-INFO5940-FA26/actions/runs/49488898281) succeeded on 9af45ad with Node 24 setup, npm ci, type checking and Vitest. Local Chrome and build evidence is recorded [separately](#race-and-session-pre-commit-verification). The [PR checks](https://github.com/WangHaoran19199/Group22-CourseProject-INFO5940-FA26/pull/4/checks) track subsequent revisions, including the documentation update recording this delivery.
+
+**Context**: Individual approval remains distinct from pending team review. No merge, deployment, paid calls or whole-unit Build and Test.
+
+---

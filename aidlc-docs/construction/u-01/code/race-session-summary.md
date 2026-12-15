@@ -2,6 +2,8 @@
 
 **December 15, 2026 · [Corrected code and module verification approved individually](../../plans/u-01-race-session-code-review-questions.md#question-2).** The [approved plan](../../plans/u-01-code-generation-plan.md#race-and-session) maps the affected files and stories. Mock results cover only this area.
 
+**Delivery update · December 15, 2026.** The evidence below describes the local review before publication. The [subsequent pull request](../../../audit.md#race-and-session-pull-request-opened) closed the remote CI evidence gap. [GitHub Actions](https://github.com/WangHaoran19199/Group22-CourseProject-INFO5940-FA26/actions/runs/49488898281) passed type checking and Vitest on `9af45ad`. The [pre-commit checks](../../../audit.md#race-and-session-pre-commit-verification) include the build and 28 Chrome tests. See [PR #4](https://github.com/WangHaoran19199/Group22-CourseProject-INFO5940-FA26/pull/4) for team review. Whole-unit Build and Test remains pending.
+
 ## Business logic
 
 N01–N05 separate validated setup and artwork from fixed-step movement. Every racer uses the same pace function, keyed by racer, seed and interval. Finishers freeze at their fractional crossing. A separate seeded order resolves exact ties. Each update contains new events only. A record becomes available after the third crossing. The linked cheer events distinguish an unused charge, acceptance without acceleration and a full or clipped boost.
@@ -141,8 +143,8 @@ The [affected-file manifest](../../plans/u-01-code-generation-plan.md#affected-f
 | PBT-05 | Compliant, advisory. Independent crossing and aggregate oracles. |
 | PBT-06 | Compliant, advisory. Generated Session commands checked against a lifecycle model after each operation. |
 | PBT-07 | Compliant. Shared bounded generators for racers, habit sets, input times and partitions, with legal lifecycle commands. |
-| PBT-08 | Compliant for generation. Standard shrinking, seed and path replay instructions and an all-suite CI definition. Local fixed-seed runs passed. No external CI execution. |
+| PBT-08 | Compliant for generation. Standard shrinking, seed and path replay instructions and an all-suite CI definition. Local fixed-seed runs passed. [PR CI](https://github.com/WangHaoran19199/Group22-CourseProject-INFO5940-FA26/actions/runs/49488898281) passed after individual review. |
 | PBT-09 | N/A for generation. Framework already selected in NFR Requirements. |
 | PBT-10 | Compliant, advisory. Named examples, fixed boundaries, generated invariants and Chrome journeys. |
 
-The [individual review decision](../../../audit.md#race-and-session-individual-code-review-approval) closes the [event-order correction](#cheer-at-a-habit-boundary) with the documented limitations. Keep gameplay parameters unchanged. Carry forward the [balance findings](#interpretation), [performance and presentation limitations](#demo-playability), initial browser interruptions, remote CI gap and [Commentary coordination](../functional-design/domain-entities.md#items-for-commentary-confirmation). Team approval remains separate. Whole-unit Build and Test waits for all U-01 areas.
+The [individual review decision](../../../audit.md#race-and-session-individual-code-review-approval) closes the [event-order correction](#cheer-at-a-habit-boundary) with the documented limitations. Keep gameplay parameters unchanged. Carry forward the [balance findings](#interpretation), [performance and presentation limitations](#demo-playability), initial browser interruptions and [Commentary coordination](../functional-design/domain-entities.md#items-for-commentary-confirmation). Team approval remains separate. Whole-unit Build and Test waits for all U-01 areas.
