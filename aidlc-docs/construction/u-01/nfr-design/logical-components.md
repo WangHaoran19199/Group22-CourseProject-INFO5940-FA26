@@ -70,3 +70,10 @@ The historical creation record below describes an earlier revision. The current 
 | Browser entry point | Mount creation and receive the confirmed pet. PR #2 currently logs the card here. The proposed amendment removes that content from the console. |
 
 The amendment can use these boundaries without changing the public pet contract.
+
+## Commentary and Audio
+
+- Session retains control of start, ranking, replay and restart. The commentary adapter consumes snapshots and events through the existing port. It cannot change movement or standings.
+- A browser scheduler tracks the active race, seen events, leader continuity, request budget and current caption. A speech adapter handles cancellation, unavailable voices and playback errors. Late callbacks must match the active utterance.
+- A shared validator checks small, typed payloads and allowable phrase choices. Express accepts only the race facts required for the operation. The server keeps credentials and model configuration private. Exclude artwork, recordings, transcripts and free-form descriptions. Log only operation, duration and status. Render captions as plain text.
+- Reuse the local server and browser. Inject simulated responses and a fake speaker for offline tests. No new hosting or persistent storage. Use one preparation call, up to two highlights and one recap per race.

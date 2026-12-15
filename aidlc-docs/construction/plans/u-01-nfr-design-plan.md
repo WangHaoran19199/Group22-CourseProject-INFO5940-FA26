@@ -133,3 +133,27 @@ X) Other (please describe after [Answer]: tag below)
 ```text
 [Answer]: A
 ```
+
+## Commentary and Audio
+
+- [x] Map deadlines, disclosure and speech limits to the existing Session boundary.
+- [x] Specify cancellation, evidence checks and test seams.
+- [x] Review patterns and components together.
+
+## Question 6
+How should the model share control with the race engine?
+
+A) Keep the engine authoritative. Constrain generated lines to event-specific choices and fill names and positions locally.
+B) Allow free text with a weaker check for names and positions.
+X) Other.
+
+[Answer]: A approved by the team. A free sentence can still contradict the log.
+
+## Question 7
+How should the demo handle missing browser speech?
+
+A) Keep captions and show voice status. Use a fake speaker in automated tests.
+B) Add a paid speech service.
+X) Other.
+
+[Answer]: A approved by the team. This follows the approved budget and caption requirements.

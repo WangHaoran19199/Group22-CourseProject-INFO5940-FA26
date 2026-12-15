@@ -2543,3 +2543,19 @@ Quality review covered deadlines, data minimization, speech availability and the
 Ken relayed team approval of the quality requirements, including offline verification first.
 
 ---
+
+## Commentary · nfr-design review request
+
+**Timestamp**: 2026-12-15T16:00:19+00:00
+
+Technical review covered validated race evidence, cancellation, browser voice and the existing local server.
+
+---
+
+## Commentary · nfr-design approval
+
+**Timestamp**: 2026-12-15T16:14:36+00:00
+
+Ken relayed team approval of the technical design. Reusing the loopback server requires no new infrastructure.
+
+---
