@@ -6,11 +6,47 @@ export type Playback=(text:string,started:()=>void,done:(failed?:boolean)=>void)
 export const browserPlayback:Playback=(text,started,done)=>{
   const utterance=new SpeechSynthesisUtterance(text);
   utterance.lang='en-US';
-  utterance.onstart=started;
-  utterance.onend=()=>done();
-  utterance.onerror=()=>done(true);
-  window.speechSynthesis.speak(utterance);
-  return ()=>window.speechSynthesis.cancel();
+  const synth=window.speechSynthesis;
+  const requested=performance.now();
+  let began=false;
+  let closed=false;
+  const release=()=>{
+    closed=true;
+    clearTimeout(timeout);
+    utterance.onstart=utterance.onend=utterance.onerror=null;
+  };
+  const cancel=()=>{
+    if(closed) return;
+    release();
+    synth.cancel();
+  };
+  // A browser can accept a line without ever starting it.
+  const timeout=setTimeout(()=>{
+    if(closed || began) return;
+    cancel();
+    done(true);
+  },5000);
+  utterance.onstart=()=>{
+    if(closed) return;
+    began=true;
+    clearTimeout(timeout);
+    started();
+  };
+  utterance.onend=()=>{
+    if(closed) return;
+    // Some engines return an immediate end with no start on silent failure.
+    const silent=!began && performance.now()-requested<100;
+    release();
+    done(silent);
+  };
+  utterance.onerror=()=>{
+    if(closed) return;
+    release();
+    done(true);
+  };
+  try{ synth.speak(utterance); }
+  catch(error){ release(); throw error; }
+  return cancel;
 };
 export const simulatedPlayback:Playback=(_,started,done)=>{
   started();
@@ -41,12 +77,14 @@ export class Speaker {
     if(this.busy?.line.kind==='highlight') this.stop();
   }
   play(line:Caption,current:()=>boolean){
-    if(!current()||this.status()==='unavailable') return;
+    if(!current()||this.unavailable()) return;
     const job={line,current};
     if(this.busy){
       if(line.kind==='highlight') this.pending=job;
       return;
     }
+    // A transient failure belongs to the previous line. Never retry stale speech.
+    this.failed=false;
     this.busy=job;
     const done=(failed=false)=>{
       if(this.busy!==job) return;
@@ -54,7 +92,7 @@ export class Speaker {
       const next=this.pending;
       this.busy=this.pending=this.cancel=undefined;
       this.changed();
-      if(next) this.play(next.line,next.current);
+      if(next && !failed) this.play(next.line,next.current);
     };
     try{
       const cancel=this.playback(line.text,()=>{

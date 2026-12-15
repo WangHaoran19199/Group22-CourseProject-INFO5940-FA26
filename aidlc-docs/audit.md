@@ -2635,3 +2635,9 @@ The [English AI review](construction/u-01/code/commentary-summary.md#technical-r
 Ken relayed team approval of the caption correction and local PR draft update. The browser suite and live verification remain open. No push, PR creation or merge was authorized by this review.
 
 ---
+
+## Commentary voice recovery and browser checks
+
+**Timestamp**: 2026-12-15T17:09:07+00:00
+
+Ken relayed team approval for the voice recovery fix and authorized a local PR draft update and a separate mock Chrome job for pull requests. Technical evidence and remaining checks are in the [verification report](construction/u-01/code/commentary-summary.md#voice-recovery-and-browser-verification). All 114 local tests passed. The workflow discovered 30 browser journeys. Hosted execution, live model access and reliable audible playback remain unverified. No PR or push was requested.

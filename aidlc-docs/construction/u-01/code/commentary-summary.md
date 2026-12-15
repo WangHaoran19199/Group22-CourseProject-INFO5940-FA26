@@ -112,3 +112,13 @@ The controller now keeps both event references and displays both facts when a qu
 - Additional local simulation used Biscuit with snack and chase habits, seeds 1 through 500, 100 ms updates, muted audio and immediate mock responses. For each seed, run once without cheering and once each with a cheer at 9,500 and 29,500 ms. All 1,500 recaps matched the winning name and recorded cheer outcome. The runs produced 500 unused cheers, 500 full boosts and 500 clipped boosts. The accepted-without-boost condition was tested separately with a synthetic record.
 - Across these runs, 21 races used zero live requests, 719 used one and 760 used two. No race exceeded four total commentary requests. This simulation does not measure network latency or voice quality.
 - The Playwright launch issue and live checks listed above remain open. No paid requests were made.
+
+## Voice recovery and browser verification
+
+A failed utterance previously prevented every subsequent call. A regression test reproduced the failure. The speaker now drops the failed line and any waiting highlight. Each new eligible line can try again without another model request. Muting cancels the pending timer. The browser adapter treats an end event within 100 ms without a start event as a probable silent failure. If no start arrives within five seconds it cancels the pending utterance. These thresholds are heuristics and cannot measure speaker output.
+
+Local checks passed with Node 24 and FC_SEED=594022. All 114 tests in 18 suites, type checking and production build passed. Tests cover failed playback followed by a new call, immediate end, missing start, intentional cancellation and successful playback.
+
+In a foreground Chrome check, four local voices returned end events in 4–7 ms without a start event. Two successive calls reached the updated adapter despite the first failure. The production build with mock model responses showed Voice unavailable, preserved captions and allowed Cheer, ranking and recap. Audible narration remains intermittent and needs a check on the demo laptop.
+
+Playwright interactions in the existing Chrome session exercised replay and caption bounds at 1280×720 and 1366×768. The full suite still requires a separate run. The pull request workflow now includes a Chrome job with mock responses, one worker and no retries. Local discovery found 16 pet creation, 12 race and session, and 2 commentary journeys. The workflow parsed locally. No hosted result exists yet.

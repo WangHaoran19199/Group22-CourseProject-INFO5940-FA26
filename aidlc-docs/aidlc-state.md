@@ -5,7 +5,7 @@
 - **Repository** — Group22-CourseProject-INFO5940-FA26
 - **Project type** — Greenfield
 - **Start date** — 2026-11-21T21:06:20Z
-- **Current stage** — Construction, U-01 Commentary and Audio on `feature/commentary-audio` from `2b9d536`. Functional Design approved. NFR Requirements approved. NFR Design approved. Code Generation Part 1 approved. Commentary steps completed: 11/11. Team approved the original Commentary and Audio implementation for PR preparation. The team approved the caption correction for local PR preparation. PR not submitted. Whole-unit Build and Test remains pending.
+- **Current stage** — Construction, U-01 Commentary and Audio on `feature/commentary-audio` from `2b9d536`. Functional Design approved. NFR Requirements approved. NFR Design approved. Code Generation Part 1 approved. Commentary steps completed: 11/11. Team approved the original Commentary and Audio implementation for PR preparation. The team approved the caption correction and voice recovery for local PR preparation. Browser CI results and audible playback confirmation remain pending. PR not submitted. Whole-unit Build and Test remains pending.
 - **Last completed Inception stage** — Units Generation, approved by Group 22 on November 24, 2026.
 - **Latest area review** — Race and Session received individual approval on December 15, followed by [GitHub approval](https://github.com/WangHaoran19199/Group22-CourseProject-INFO5940-FA26/pull/4#pullrequestreview-6354141701) and merge. See [handoff](audit.md#commentary-and-audio-handoff).
 - **Latest team Construction review** — Ken confirmed team agreement for PR #4. The review leaves Cheer tuning for follow-up.

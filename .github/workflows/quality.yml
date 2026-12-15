@@ -1,4 +1,4 @@
-name: Unit and property tests
+name: Unit, property and browser tests
 on: pull_request
 permissions:
   contents: read
@@ -17,3 +17,23 @@ jobs:
       - run: npm ci
       - run: npm run typecheck
       - run: npm test
+
+  browser:
+    name: Playwright journeys (Chrome, mock mode)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      PET_PROVIDER: mock
+      OPENAI_API_KEY: ''
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm ci
+      - name: Check runner Chrome
+        run: google-chrome --version
+      - name: Run browser journeys
+        run: npm run test:e2e -- --workers=1 --retries=0 --reporter=list

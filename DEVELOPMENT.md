@@ -72,3 +72,9 @@ Use npm run dev:mock for offline journeys. For a device check, keep PET_PROVIDER
 POST /api/commentary accepts up to 2 KiB of JSON. The contract in src/shared/commentary.ts validates op, cues, order, player and rival. The response has picks, moment and mode. Only numbered lanes and supported race facts cross the boundary. A missing key selects server mocks. A live provider failure never silently substitutes a mock result. One opening, at most two live attempts and one recap are allowed by the browser per race. This is a local demo limit, not a server quota. Keep the server on loopback.
 
 Use npm test and npm run test:e2e. For reproducible property tests set FC_SEED=594022. See the [verification record](aidlc-docs/construction/u-01/code/commentary-summary.md).
+
+### Pull request browser checks
+
+The browser job runs separately from the unit and property suite. It uses the Ubuntu runner's Google Chrome and the mock Vite server on port 5174. To reproduce locally, install Google Chrome, run `npm ci` and use `npm run test:e2e -- --workers=1 --retries=0 --reporter=list`. Check the browser job log for failures. A passing mock run does not verify audible playback or model access.
+
+For the demo, verify speech at countdown and again after unmuting. If the browser cannot start an utterance, the game retains captions and tries the next eligible call. Verify sound on the actual presentation device.
