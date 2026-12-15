@@ -42,3 +42,7 @@ Repository inspection confirms the declared versions and current Pet test config
 | Tests | Use Vitest, fast-check, and Playwright with local Chrome for the checked-in journeys. Browser-media review used synthetic audio. |
 
 Windows compatibility can be corrected using the existing tools. The proposed amendment adds no dependency.
+
+## Commentary and Audio
+
+Keep Node 24, TypeScript, Vite, Chrome and local Express. Use the planned Responses model behind a server-only adapter, with configurable model ID for team-verified access. Validate latency and cost separately. Use browser speech with visible fallback and independent mocks. No new runtime packages, cloud hosting or paid voice service.

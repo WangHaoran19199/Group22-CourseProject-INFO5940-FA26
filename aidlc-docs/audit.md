@@ -2527,3 +2527,19 @@ Ken relayed team approval of the functional design. Quality requirements followe
 The original 89 tests, type check and build passed with Node 24.24.0. Automated Chrome launch failed before the browser journeys ran.
 
 ---
+
+## Commentary · nfr-requirements review request
+
+**Timestamp**: 2026-12-15T15:57:46+00:00
+
+Quality review covered deadlines, data minimization, speech availability and the per-race request budget.
+
+---
+
+## Commentary · nfr-requirements approval
+
+**Timestamp**: 2026-12-15T16:00:01+00:00
+
+Ken relayed team approval of the quality requirements, including offline verification first.
+
+---
