@@ -2619,3 +2619,19 @@ Steps 6–9 connected the controller, voice and UI. Scheduler tests covered timi
 Ken relayed team approval of the implementation for local PR preparation with verification gaps retained. GitHub review and merge are pending.
 
 ---
+
+## Commentary and Audio follow-up review
+
+**Timestamp**: 2026-12-15T16:54:27+00:00
+
+The [English AI review](construction/u-01/code/commentary-summary.md#technical-review-of-91eed11) identified a collision between a snack caption and a queued cheer. Two failing tests reproduced it. The controller now preserves both facts without changing movement or Cheer timing. The local run passed 112 tests, type checking and production build. A separate 1,500-race simulation checked winners, cheer evidence and call counts. The changed code awaits team review. The original approvals remain scoped to their recorded versions.
+
+---
+
+## Commentary and Audio follow-up approval
+
+**Timestamp**: 2026-12-15T16:55:04+00:00
+
+Ken relayed team approval of the caption correction and local PR draft update. The browser suite and live verification remain open. No push, PR creation or merge was authorized by this review.
+
+---

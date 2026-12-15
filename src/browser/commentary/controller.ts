@@ -13,6 +13,7 @@ export class Controller implements Commentary {
   private source?:Evidence;
   private round=new AbortController();
   private lines:Partial<Record<Cue,string>>={};
+  private lastRoutine?:RaceEvent;
   private last=0;
   private elapsed=0;
   private attempts=0;
@@ -33,10 +34,10 @@ export class Controller implements Commentary {
     this.view={...this.view,...patch,voice:this.speaker.status()};
     this.listeners.forEach(fn=>fn());
   }
-  private display(line:Caption,current=()=>true){
+  private display(line:Caption,current=()=>true,spoken=line){
     if(!current()) return;
     this.publish({captions:[line]});
-    if(this.view.sound&&!this.away) this.speaker.play(line,current);
+    if(this.view.sound&&!this.away) this.speaker.play(spoken,current);
   }
   setSound(sound:boolean){
     if(!sound) this.speaker.stop();
@@ -63,6 +64,7 @@ export class Controller implements Commentary {
     this.invalidate();
     this.speaker.stop();
     this.recap=this.leader=this.source=undefined;
+    this.lastRoutine=undefined;
     this.last=this.elapsed=this.attempts=0;
     this.lines={};
     this.publish({raceId:null,captions:[],error:null});
@@ -115,8 +117,21 @@ export class Controller implements Commentary {
       const cue=e.kind==='habit-start'?e.habit:e.kind==='boost-start'?'boost':
         e.kind==='cheer-accepted'?(e.queued?'queued':'cheer'):undefined;
       if(!cue||!this.lines[cue]||s.timeMs-e.atMs>1500) continue;
-      this.display({raceId:s.raceId,kind:'routine',text:this.source!.render(this.lines[cue]!,e.racerId),
-        priority:1,refs:[e.seq],timeMs:e.atMs});
+      const line:Caption={raceId:s.raceId,kind:'routine',text:this.source!.render(this.lines[cue]!,e.racerId),
+        priority:1,refs:[e.seq],timeMs:e.atMs};
+      // A queued cheer and the habit blocking it can arrive in either order.
+      // Preserve both captions without repeating the previous utterance.
+      const prior=this.lastRoutine;
+      const shown=this.view.captions[0];
+      const sameRacer=prior?.racerId===e.racerId;
+      const duringHabit=cue==='queued' && prior?.kind==='habit-start' &&
+        s.racers.some(r=>r.id===e.racerId && r.effect?.startSeq===prior.seq);
+      const sameStart=e.kind==='habit-start' && prior?.kind==='cheer-accepted' &&
+        prior.queued && prior.atMs===e.atMs;
+      this.lastRoutine=e;
+      if(sameRacer && shown?.kind==='routine' && shown.refs.at(-1)===prior.seq && (duringHabit||sameStart)){
+        this.display({...line,text:shown.text+' '+line.text,refs:[prior.seq,e.seq]},()=>true,line);
+      }else this.display(line);
     }
   }
   private highlight(e:RaceEvent,order:readonly string[]){

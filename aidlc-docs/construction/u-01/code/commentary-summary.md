@@ -77,3 +77,38 @@ Acknowledge the queued cheer immediately. Describe a speed boost only after the 
 **Check** — Compare rounds with no cheer, a queued cheer, a boost cut short at the finish and a completed boost. Each recap should match its event log.
 
 See the [controller tests](../../../../tests/unit/commentary-controller.test.ts), [speech tests](../../../../tests/unit/commentary-speech.test.ts) and [race evidence rules](../../../../src/browser/engine/types.ts).
+
+## Technical review of 91eed11
+
+Codex sent the following English prompt to a separate AI reviewer after implementation. The reviewer had no access to the private conversation. This review covers the implementation at 91eed11. The team approval recorded above applies to the earlier version.
+
+### Review prompt
+
+Review the Commentary and Audio implementation at 91eed11 in work/Draw-and-Dash. Read only the project code, tests and US-08, US-09, US-10 and US-12 in the story map. Which passes should use the two live requests? Can a delayed call survive a lead reversal or replay? Can the recap mistakenly credit a queued cheer? Check the implementation against the stories. Report the most consequential reproducible issue, if any, with the relevant function and a recommended test. Answer in English in at most 180 words. Do not edit files, contact external services or run paid calls.
+
+### Reviewer response
+
+**Finding — US-08/US-10:** `Controller.observe()` processes routine events sequentially, and `display()` replaces the entire caption list. With seed 1, advance to 9,240 ms with a cheer at 9,230 ms. The snack starts at 9,220 ms, but the queued-cheer caption immediately overwrites it. `Speaker.play()` can still be speaking the snack line, leaving audio and captions inconsistent.
+
+**Recommended test:** Add this case to `commentary-controller.test.ts` using the real controller and an idle fake speaker. Assert that the snack caption remains visible alongside its spoken call. Prioritize simultaneous routine captions accordingly.
+
+**Live requests — US-09:** Spend the two attempts on fresh, player-involved passes into first place from 2,000 ms onward, with the passer still leading. Only the latest lead change per update qualifies.
+
+**Delayed calls:** Reversal and replay invalidate pending requests and speech, even if the original leader returns.
+
+**Recap — US-12:** A queued cheer alone receives no boost credit. `cheerEvidence()` requires a linked `boost-start`.
+
+Static review only. No files changed or paid calls made.
+
+### Reproduction and correction
+
+Two regression tests reproduced the missing snack caption. With seed 1, the snack started at 9,220 ms and the queued cheer arrived at 9,230 ms. A single update at 9,240 ms and a split update both lost the first caption.
+
+The controller now keeps both event references and displays both facts when a queued cheer overlaps its blocking habit. Only the new line is offered to the speaker. A separate check covers reversed delivery at exactly 9,220 ms and removal at the next routine. A synthetic recap fixture checks both phrases for an accepted cheer without a linked boost.
+
+### Verification after the correction
+
+- Node 24.24.0, FC_SEED=594022. Type checking, 112 tests across 18 suites and production build passed.
+- Additional local simulation used Biscuit with snack and chase habits, seeds 1 through 500, 100 ms updates, muted audio and immediate mock responses. For each seed, run once without cheering and once each with a cheer at 9,500 and 29,500 ms. All 1,500 recaps matched the winning name and recorded cheer outcome. The runs produced 500 unused cheers, 500 full boosts and 500 clipped boosts. The accepted-without-boost condition was tested separately with a synthetic record.
+- Across these runs, 21 races used zero live requests, 719 used one and 760 used two. No race exceeded four total commentary requests. This simulation does not measure network latency or voice quality.
+- The Playwright launch issue and live checks listed above remain open. No paid requests were made.

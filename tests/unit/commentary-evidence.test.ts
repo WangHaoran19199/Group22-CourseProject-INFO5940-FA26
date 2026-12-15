@@ -36,3 +36,18 @@ test('generated rounds preserve official names, references and unused cheer',()=
     if(!result.events.some(e=>e.kind==='habit-start'&&e.habit==='snack-stop')) expect(line.text).not.toContain('snack');
   }));
 });
+test('a queued cheer without a linked boost never earns speed credit',()=>{
+  const config=setup(1,['snack-stop']);
+  const engine=new RaceEngine();
+  engine.start(config);
+  engine.advanceTo(45000);
+  const record=engine.result()!;
+  const press={kind:'cheer-accepted' as const,racerId:'you',raceId:record.raceId,
+    atMs:record.ranking[0]!.atMs-1,seq:1,queued:true};
+  // Isolate the recap boundary with a synthetic accepted-but-unfulfilled request.
+  const finishes=record.events.filter(e=>e.kind==='finish').map((e,i)=>({...e,seq:i+2}));
+  const {request,compose}=new Evidence(brief(config)).recap({...record,events:[press,...finishes]});
+  expect(request.cues).toEqual(['win','no-boost']);
+  expect(compose(simulated(request)).text).toContain('Cheer accepted without a boost.');
+  expect(compose({picks:[1,1],moment:-1}).text).toContain('never became a boost');
+});

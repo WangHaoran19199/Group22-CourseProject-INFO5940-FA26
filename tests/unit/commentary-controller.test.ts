@@ -13,7 +13,7 @@ async function start(options:Scenario={}) {
   vi.useFakeTimers();
   const send=vi.fn(offline(options));
   const c=new Controller(send,new Speaker(simulatedPlayback));
-  const p=c.prepare(brief(setup(1,['snack-stop'])));
+  const p=c.prepare(brief(setup(1,['snack-stop','chase-burst'])));
   await vi.advanceTimersByTimeAsync(500);
   expect((await p).ok).toBe(!options.fail || options.fail!=='prepareLines');
   return {c,send};
@@ -111,4 +111,31 @@ test('simulation age invalidates a spoken lead even after a routine replaced its
   c.observe({snapshot:update(2,2300).snapshot,events:[{raceId:'demo-1',seq:2,atMs:2300,racerId:'you',kind:'cheer-accepted',queued:true}]});
   c.observe({snapshot:update(3,5001).snapshot,events:[]});
   expect(c.read().voice).not.toBe('playing');
+});
+
+test.each([false,true])('snack and queued cheer stay visible across adjacent updates (split=%s)',async split=>{
+  const {c}=await start();
+  const engine=new RaceEngine();
+  c.observe(engine.start(setup(1,['snack-stop','chase-burst'])));
+  await vi.advanceTimersByTimeAsync(9220);
+  if(split) c.observe(engine.advanceTo(9230));
+  c.observe(engine.advanceTo(9240,[cheer(9230)]));
+  const line=c.read().captions[0]!;
+  expect(line.text).toContain('stops for a bite');
+  expect(line.text).toContain('Cheer queued');
+  expect(line.refs).toEqual([1,2]);
+  expect(c.read().voice).toBe('playing');
+  c.setSound(false);
+  expect(c.read().captions[0]).toEqual(line);
+  c.clearRace();
+});
+test('queued cheer arriving first at the exact snack boundary keeps both facts until the next routine',async()=>{
+  const {c}=await start();
+  const engine=new RaceEngine();
+  c.observe(engine.start(setup(1,['snack-stop','chase-burst'])));
+  c.observe(engine.advanceTo(9240,[cheer(9220)]));
+  expect(c.read().captions[0]).toMatchObject({refs:[1,2],text:'Cheer queued for Biscuit. Biscuit stops for a bite!'});
+  c.observe(engine.advanceTo(10700));
+  expect(c.read().captions[0]?.text).not.toContain('queued');
+  c.clearRace();
 });
