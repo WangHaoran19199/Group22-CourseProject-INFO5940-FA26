@@ -77,3 +77,9 @@ The approved amendment loads the example's source into Describe and uses the sam
 On Draw, **Undo** removes the latest visible stroke. The stroke count, navigation guards, and exported artwork use the updated drawing. The control is disabled on a blank canvas.
 
 On Send, a failed interpretation points to **Create pet** and retains the submitted inputs. On Check, a failed image request points to **Confirm pet** and retains the edited card. Existing input and conflict guidance still applies. Superseded requests stay silent. [Approved plan](../../plans/u-01-code-generation-plan.md#affected-file-plan-for-the-pr-3-follow-up)
+
+## Commentary and Audio
+
+Proposed view flow: App header → persistent sound toggle and availability status. Race view → opening during countdown, current caption beside the track, official places and recap, or an operation-specific alert with Restart. Preserve existing gameplay controls and make the simulated-mode label accurate for each provider.
+
+Start activates enabled browser speech. One line may speak and one fresh highlight may wait. Replace a pending highlight with a newer valid one. Show a routine call while busy but skip its speech. Mute immediately cancels playback and empties the queue without hiding captions. Unmute starts with the next eligible cue. Hide silences playback and suppresses catch-up calls. Restore shows current state without replaying old speech. Finish interrupts chatter before the recap. Verify in the demo browser with sound on, muted and unavailable.

@@ -268,3 +268,38 @@ X) Other (please describe after [Answer]: tag below)
 ```text
 [Answer]: A
 ```
+
+## Commentary and Audio
+
+US-08, US-09, US-10 and US-12. Keep the race engine and Cheer balance unchanged. Both answers below are the Commentary lead’s selections, not a team sign-off.
+
+- [x] Review the existing brief, snapshots, event sequence and finish record.
+- [x] Select the trigger and the time limit for live commentary.
+- [x] Specify preparation, event-driven lines, cancellation, speech and recap.
+- [x] Review the four design sections and record approval or changes.
+
+### Question 14
+
+Which passes deserve the two live requests after the first two seconds?
+
+A) Only when the player takes or loses first place. Keep both opportunities for player involvement.
+B) Any change of leader.
+C) Any first call, then reserve the second for the player.
+X) Other (please describe after [Answer]: tag below)
+
+```text
+[Answer]: A — Keep the focus on the player.
+```
+
+### Question 15
+
+How long may a highlight remain current, provided the lead still holds?
+
+A) Three seconds from the pass. Balance response time with accuracy.
+B) Two seconds.
+C) Four seconds.
+X) Other (please describe after [Answer]: tag below)
+
+```text
+[Answer]: A — Skip stale calls even when that means fewer highlights.
+```

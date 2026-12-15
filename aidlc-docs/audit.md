@@ -2485,3 +2485,45 @@ Return the PR link and CI status when complete.
 **Context**: Individual approval remains distinct from pending team review. No merge, deployment, paid calls or whole-unit Build and Test.
 
 ---
+
+## Commentary and Audio handoff
+
+**Timestamp**: 2026-12-15T15:35:22Z (entry recorded at design review preparation)
+
+**Record format**: English summaries of AI-assisted work and decisions. Original prompts and transcripts are omitted for privacy.
+
+Codex assisted Ken with U-01 on feature/commentary-audio from 2b9d536. The [PR #4 review](https://github.com/WangHaoran19199/Group22-CourseProject-INFO5940-FA26/pull/4#pullrequestreview-6354141701) and merge established the baseline. Gameplay tuning remains separate.
+
+---
+
+## Commentary functional choices and review
+
+**Timestamp**: 2026-12-15T15:35:22Z
+
+The design limits live calls to two player lead changes per race, starting at two seconds. Reject calls older than three seconds or interrupted by a lead reversal. See [Q14 and Q15](construction/plans/u-01-functional-design-plan.md#commentary-and-audio).
+
+---
+
+## Commentary review resumption
+
+**Timestamp**: 2026-12-15T15:55:38+00:00
+
+The branch matched main at 2b9d536. The scope covers implementation and preparation for team review. Publication and merge remain separate.
+
+---
+
+## Commentary · functional-design approval
+
+**Timestamp**: 2026-12-15T15:56:45+00:00
+
+Ken relayed team approval of the functional design. Quality requirements followed.
+
+---
+
+## Commentary · baseline
+
+**Timestamp**: 2026-12-15T15:56:45+00:00
+
+The original 89 tests, type check and build passed with Node 24.24.0. Automated Chrome launch failed before the browser journeys ran.
+
+---
