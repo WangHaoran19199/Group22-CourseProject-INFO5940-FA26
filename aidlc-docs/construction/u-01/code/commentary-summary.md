@@ -27,3 +27,7 @@ The new controller consumes the existing race feed. A separate speaker cancels s
 ## Open checks
 
 Real browser audio, no-voice device behavior, complete viewport journeys, precise 100 ms feedback, model availability, latency and billed cost remain unverified. No paid calls. Before the demo, rerun browser tests and check the actual laptop. Team code approval, GitHub review and whole-unit Build and Test are separate.
+
+## Code review
+
+Ken relayed team approval for PR preparation at ed9c3b9. The remaining checks above stay open. No GitHub approval or whole-unit sign-off is implied.

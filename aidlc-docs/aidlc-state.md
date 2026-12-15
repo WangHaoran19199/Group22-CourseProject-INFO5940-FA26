@@ -5,7 +5,7 @@
 - **Repository** — Group22-CourseProject-INFO5940-FA26
 - **Project type** — Greenfield
 - **Start date** — 2026-11-21T21:06:20Z
-- **Current stage** — Construction, U-01 Commentary and Audio on `feature/commentary-audio` from `2b9d536`. Functional Design approved. NFR Requirements approved. NFR Design approved. Code Generation Part 1 approved. Commentary steps completed: 11/11. Team code review pending. Whole-unit Build and Test remains pending.
+- **Current stage** — Construction, U-01 Commentary and Audio on `feature/commentary-audio` from `2b9d536`. Functional Design approved. NFR Requirements approved. NFR Design approved. Code Generation Part 1 approved. Commentary steps completed: 11/11. Team approved Commentary and Audio code for PR preparation. PR not submitted. Whole-unit Build and Test remains pending.
 - **Last completed Inception stage** — Units Generation, approved by Group 22 on November 24, 2026.
 - **Latest area review** — Race and Session received individual approval on December 15, followed by [GitHub approval](https://github.com/WangHaoran19199/Group22-CourseProject-INFO5940-FA26/pull/4#pullrequestreview-6354141701) and merge. See [handoff](audit.md#commentary-and-audio-handoff).
 - **Latest team Construction review** — Ken confirmed team agreement for PR #4. The review leaves Cheer tuning for follow-up.
@@ -159,7 +159,7 @@ The approved Construction forecast selects Functional Design, NFR Requirements, 
 - [x] Team approved NFR Design via Ken. Infrastructure Design remains skipped for local deployment.
 - [x] Team approved the complete commentary plan.
 - [x] Implement US-08, US-09, US-10 and US-12. See [verification limits](construction/u-01/code/commentary-summary.md).
-- [ ] Obtain team code approval.
+- [x] Team approved Commentary and Audio code through Ken. Keep the remaining checks open.
 - [ ] Submit a PR for team review. Leave merging to the team.
 
 ## Handoff for the next context
@@ -170,6 +170,6 @@ The team selected [option A](construction/plans/pr2-pet-creation-review-question
 
 **Code Generation Part 2** — Step 16 is complete for Race and Session. [Individual approval B](audit.md#race-and-session-individual-code-review-approval) closed the event-order correction. Keep the current gameplay parameters unchanged. The [correction verification](construction/u-01/code/race-session-summary.md#cheer-at-a-habit-boundary) covers identical event and mock output, 89 passing Vitest checks, a final 28/28 Chrome pass after two initial failures before simulation and unchanged 100- and 500-seed comparisons. The [timing and balance findings](construction/u-01/code/race-session-summary.md#interpretation) require review before changing provisional parameters. The first profile included a long frame. Exact live visible ranking latency, the presentation setup and the cause of the two early browser failures remain unconfirmed. The first [PR quality run](https://github.com/WangHaoran19199/Group22-CourseProject-INFO5940-FA26/actions/runs/49488898281) passed after module approval. The [subsequent delivery authorization](audit.md#race-and-session-pull-request-authorization) covers a commit, a push to the feature branch and a non-draft pull request to main. That authorization was limited to PR delivery. The subsequent review and merge are recorded above.
 
-**Current handoff** — Review [Commentary rules](construction/u-01/functional-design/business-rules.md#commentary-and-audio) and the linked design. Review the [implementation report](construction/u-01/code/commentary-summary.md) before PR preparation. Preserve the prior Race and Session verification limits. No paid calls or whole-unit verification yet.
+**Current handoff** — Review [Commentary rules](construction/u-01/functional-design/business-rules.md#commentary-and-audio) and the linked design. Keep [open checks](construction/u-01/code/commentary-summary.md#open-checks) visible in the PR draft. Code Generation is complete for Commentary and Audio. GitHub review and integration are pending. Preserve the prior Race and Session verification limits. No paid calls or whole-unit verification yet.
 
 Keep application code in the repository and AI-DLC documentation under `aidlc-docs/`. Use repository-relative paths and redact personal machine paths from audit quotes.
