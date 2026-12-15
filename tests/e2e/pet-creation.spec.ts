@@ -8,7 +8,11 @@ test.use({
 });
 
 const drawLine = async (page: Page, y: number) => {
-  const box = (await page.getByTestId('drawing-canvas').boundingBox())!;
+  const canvas = page.getByTestId('drawing-canvas');
+  await expect(canvas).toBeVisible();
+  // Finish the screen entrance before converting CSS coordinates into ink pixels.
+  await canvas.evaluate(node => Promise.all(node.closest('.screen')!.getAnimations().map(a => a.finished)).then(() => {}));
+  const box = (await canvas.boundingBox())!;
   await page.mouse.move(box.x + 60, box.y + y);
   await page.mouse.down();
   await page.mouse.move(box.x + 300, box.y + y, { steps: 8 });
@@ -20,7 +24,11 @@ async function failNextPetRequest(
   operation: 'interpret' | 'generateSprite',
   category: 'provider' | 'network',
 ) {
-  await page.evaluate(async ({ operation, category, modulePath }) => {
+  await page.evaluate(async ({ operation, category }) => {
+    // Use the actual Vite module URL, including its cache key, to patch the running mock.
+    const modulePath = performance.getEntriesByType('resource')
+      .find(entry => new URL(entry.name).pathname === '/client/pet-api.ts')?.name;
+    if (!modulePath) throw new Error('Pet mock module was not loaded');
     const { MockPetApi } = await import(modulePath) as typeof import('../../src/browser/client/pet-api');
     const original = MockPetApi.prototype[operation];
     let failed = false;
@@ -33,7 +41,7 @@ async function failNextPetRequest(
         },
       }),
     });
-  }, { operation, category, modulePath: '/client/pet-api.ts' });
+  }, { operation, category });
 }
 
 test('start screen explains the game and that drawing is optional', async ({ page }) => {
@@ -54,10 +62,13 @@ test('progress steps are clickable, and lock when inputs change', async ({ page 
   await step('describe').click();
   await page.getByTestId('text-input').fill('A green dog with four legs');
   await step('send').click();
+  await expect(page.getByTestId('submit')).toBeVisible();
   await page.getByTestId('submit').click();
+  await expect(page.getByTestId('review-screen')).toBeVisible();
   await page.getByTestId('confirm').click();
   await expect(page.getByTestId('confirmed-screen')).toBeVisible();
   await step('describe').click();
+  await expect(page.getByTestId('text-input')).toBeVisible();
   await step('ready').click();
   await expect(page.getByTestId('ready-name')).toBeVisible();
   await step('describe').click();
@@ -82,6 +93,14 @@ test('quick play with a prepared example', async ({ page }) => {
   await expect(page.getByTestId('ready-name')).toContainText('Biscuit is ready to race!');
   await expect(page.getByTestId('sprite-origin')).toContainText('example');
   await expect(page.getByTestId('step-draw')).toHaveAttribute('data-state', 'skipped');
+  await expect(page.getByTestId('edit-again')).toBeEnabled();
+  await expect(page.getByTestId('start-over')).toBeEnabled();
+  await page.getByTestId('start-race').click();
+  await expect(page.getByTestId('race')).toBeVisible();
+  await expect(page.getByTestId('confirmed-screen')).toBeHidden();
+  await page.getByTestId('race-back').click();
+  await expect(page.getByTestId('start-race')).toBeEnabled();
+  await expect(page.getByTestId('ready-name')).toContainText('Biscuit');
 });
 
 test('editing a prepared example source requires fresh interpretation', async ({ page }) => {
@@ -112,10 +131,12 @@ test('a prepared example can open while an earlier interpretation is pending', a
   await page.getByTestId('next-draw').click();
   await page.getByTestId('text-input').fill('An earlier purple cat');
   await page.getByTestId('next-describe').click();
+  await expect(page.getByTestId('submit')).toBeVisible();
   await page.clock.pauseAt(new Date(Date.now() + 1000));
   await page.getByTestId('submit').press('Enter');
   await expect(page.getByTestId('submit')).toBeDisabled();
   await page.evaluate(() => { location.hash = 'start'; });
+  await expect(page.getByTestId('example-example-dog')).toBeVisible();
   await page.getByTestId('example-example-dog').press('Enter');
   await expect(page.getByTestId('name')).toHaveValue('Biscuit');
   await page.clock.runFor(400);

@@ -14,6 +14,10 @@ The December 5 proposal used separate folders to reduce merge conflicts in the s
 
 Use repository-relative paths in records. Redact personal machine paths when quoting audit input and use the file name alone for a private attachment.
 
+## Reading the merged records
+
+[PR #3 and PR #2](../audit.md#u-01-race-and-session-request-and-repository-preparation) reached `main` on December 14. The December 5 [area checklist](pet-creation/code-generation-plan.md), reconstructed design observations and original review prompts describe their respective revisions. Use the [shared plan](plans/u-01-code-generation-plan.md) and [verification history](u-01/code/pet-creation-summary.md) for the subsequent amendments. The merges establish code ancestry. The original December 5 pre-implementation approvals remain unverified.
+
 ## Shared code
 
 Changes to the shared contracts and server setup affect multiple areas. Coordinate those changes with the team in focused pull requests.

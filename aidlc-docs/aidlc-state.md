@@ -5,8 +5,10 @@
 - **Repository** — Group22-CourseProject-INFO5940-FA26
 - **Project type** — Greenfield
 - **Start date** — 2026-11-21T21:06:20Z
-- **Current stage** — Group 22 approved the PR #3 creation follow-up code and verification. The changes are in the local working tree. Type checking, the build, and 52 unit tests passed. The local browser verified the affected flows. An automated Playwright run remains pending because the launcher returned `spawn EPERM`. Start Race through results is scheduled for the next Construction work beyond US-01 through US-05.
-- **Last completed stage** — Units Generation, approved by Group 22 on November 24, 2026.
+- **Current stage** — Construction, U-01 Race and Session on local `feature/race-session` from `c9283fc`. Race and Session Code Generation complete with [individual approval](construction/plans/u-01-race-session-code-review-questions.md#question-2). Whole-unit Build and Test remains pending until all U-01 areas are ready.
+- **Last completed Inception stage** — Units Generation, approved by Group 22 on November 24, 2026.
+- **Latest area review** — On December 15, 2026 the requester [individually approved the corrected implementation and module verification](audit.md#race-and-session-individual-code-review-approval) with the documented limitations. Review B resolves request A on event ordering. Team approval and Commentary coordination remain separate.
+- **Latest team Construction review** — Group 22 approved the [PR #3 creation follow-up](construction/plans/pr3-follow-up-code-review-questions.md) on December 14. The [verification record](construction/u-01/code/pet-creation-summary.md#pr-3-follow-up-verification) reports 52 passing Vitest tests, type checking, build and local browser checks. Its Playwright run stopped at `spawn EPERM` before browser execution.
 - **Milestone review** — The [final A–E check](audit.md#final-milestone-check) is complete. Group 22 approved Inception and authorized publication to GitHub. Canvas submission is a separate team action.
 
 ## Workspace State at Kickoff
@@ -106,12 +108,55 @@ The approved Construction forecast selects Functional Design, NFR Requirements, 
 - [x] Implement and verify the follow-up on the active branch. [Verification results](construction/u-01/code/pet-creation-summary.md#pr-3-follow-up-verification)
 - [x] Record [team code review approval](construction/plans/pr3-follow-up-code-review-questions.md).
 
+### Race and Session within U-01
+
+- [x] Verify [both merges](audit.md#u-01-race-and-session-request-and-repository-preparation), synchronize `main` by fast-forward, check for overlapping work and branch locally.
+- [x] Load previous artifacts and inspect the confirmed-pet handoff, Ready view, current tests and approved story boundaries.
+- [x] Functional Design for US-06, US-07, US-11, US-13 and US-14. Individual approval only.
+  - [x] Prepare the [plan and questions](construction/plans/u-01-functional-design-plan.md#race-and-session) including [shared contracts for review](construction/plans/u-01-functional-design-plan.md#coordination-before-implementation).
+  - [x] Record and validate Q1–Q13 as individual selections. No answer required clarification.
+  - [x] Extend and validate the four U-01 Functional Design artifacts for review.
+  - [x] Record [individual approval B](audit.md#race-and-session-individual-functional-design-approval) before NFR Requirements.
+- [x] NFR Requirements and Technology Stack Decisions for Race and Session. Individual approval only.
+  - [x] Assess the approved area design against NFR-01 through NFR-06, the local stack and PBT-09.
+  - [x] Prepare and validate the [NFR plan and questions](construction/plans/u-01-nfr-requirements-plan.md#race-and-session).
+  - [x] Validate [Q1–Q9 and the measurement conditions](audit.md#race-and-session-individual-nfr-requirements-decisions) as individual input. No clarification needed.
+  - [x] Extend and validate the [quality requirements](construction/u-01/nfr-requirements/nfr-requirements.md#race-and-session) and [technology decisions](construction/u-01/nfr-requirements/tech-stack-decisions.md#race-and-session). PBT-09 is satisfied for framework selection.
+  - [x] Record [individual approval B](audit.md#race-and-session-individual-nfr-requirements-approval) of both artifacts before NFR Design.
+- [x] NFR Design for Race and Session. Individual approval only.
+  - [x] Analyze the approved requirements, technology stack, prior designs and current Ready integration.
+  - [x] Prepare and validate [one batch of five design questions](construction/plans/u-01-nfr-design-plan.md#race-and-session).
+  - [x] Validate [Q1–Q5 as individual decisions](audit.md#race-and-session-individual-nfr-design-decisions). No clarification needed.
+  - [x] Extend [NFR design patterns](construction/u-01/nfr-design/nfr-design-patterns.md#race-and-session) and [logical components](construction/u-01/nfr-design/logical-components.md#race-and-session). Validate coverage of the approved targets.
+  - [x] Record [individual approval B](audit.md#race-and-session-individual-nfr-design-approval) of both documents before the infrastructure applicability check.
+- [x] [Reassess Infrastructure Design](audit.md#race-and-session-infrastructure-design-applicability). Retain SKIP for the existing browser and loopback Express runtime.
+- [x] Code Generation Part 1, including explicit approval of the complete affected-file plan.
+  - [x] Review design readiness, story map, workspace paths, interfaces and verification obligations.
+  - [x] Prepare and check the [18 steps](construction/plans/u-01-code-generation-plan.md#execution-sequence), [32 affected files](construction/plans/u-01-code-generation-plan.md#affected-files), [story mapping](construction/plans/u-01-code-generation-plan.md#story-completion), [Partial PBT plan](construction/plans/u-01-code-generation-plan.md#pbt-compliance) and [approval question](construction/plans/u-01-race-session-code-generation-questions.md).
+  - [x] Record [individual approval B](audit.md#race-and-session-individual-code-generation-plan-approval) for all 32 files, 18 steps and module checks.
+- [x] Code Generation Part 2, module verification and code review for Race and Session. Individual approval only.
+  - [x] Implement and check the [five lead stories](construction/plans/u-01-code-generation-plan.md#story-completion) using mocks. Record verification limits in the [area summary](construction/u-01/code/race-session-summary.md).
+  - [x] Record individual review A and the [requested correction](audit.md#race-and-session-individual-code-review-request-for-changes).
+  - [x] Reproduce diverging events and mock captions at 9,220 ms and a generated rival case at 8,760 ms.
+  - [x] Correct and verify same-boundary Cheer ordering in Engine and mock observations.
+  - [x] Repeat the [module checks](construction/u-01/code/race-session-summary.md#cheer-at-a-habit-boundary) and return the corrected code for review.
+  - [x] Record [Question 2, individual approval B](construction/plans/u-01-race-session-code-review-questions.md#question-2) of the correction and module verification with limitations.
+
+### Race and Session delivery for team review
+
+- [x] Record [delivery authorization](audit.md#race-and-session-pull-request-authorization) after individual module approval.
+- [x] Check the remote base and review the 32 project files and 21 workflow records. Exclude unrelated images and local artifacts.
+- [ ] Commit and push the verified changes to origin on `feature/race-session`.
+- [ ] Open a non-draft pull request to `main` and check GitHub Actions. Team review remains pending.
+
 ## Handoff for the next context
 
 Group 22 approved the [unit definition](inception/application-design/unit-of-work.md), [dependency matrix](inception/application-design/unit-of-work-dependency.md), and [story map](inception/application-design/unit-of-work-story-map.md). U-01 contains all 14 stories. PR #2 covers only US-01 through US-05.
 
-The team selected [option A](construction/plans/pr2-pet-creation-review-questions.md) for the previous amendment and approved the [design](construction/plans/u-01-pet-creation-amendment-design-questions.md), [code-generation plan](construction/plans/u-01-pet-creation-code-generation-questions.md), and [amended code and verification](construction/plans/u-01-pet-creation-code-review-questions.md). Group 22 [approved the PR #3 follow-up](construction/plans/pr3-follow-up-code-review-questions.md) on `fix/pet-creation-review-fixes-dec10`. Commit and push the local follow-up to update PR #3. The full Playwright suite can be verified where its child processes can launch.
+The team selected [option A](construction/plans/pr2-pet-creation-review-questions.md) for the previous amendment and approved the [design](construction/plans/u-01-pet-creation-amendment-design-questions.md), [code-generation plan](construction/plans/u-01-pet-creation-code-generation-questions.md), and [amended code and verification](construction/plans/u-01-pet-creation-code-review-questions.md). Group 22 [approved the PR #3 follow-up](construction/plans/pr3-follow-up-code-review-questions.md) on `fix/pet-creation-review-fixes-dec10`. On December 14, [PR #3](https://github.com/WangHaoran19199/Group22-CourseProject-INFO5940-FA26/pull/3) merged into `feature/pet-creation` at `ff9f6f8` and [PR #2](https://github.com/WangHaoran19199/Group22-CourseProject-INFO5940-FA26/pull/2) merged that head into `main` at `c9283fc`. The publication task is closed. Carry forward the automated browser regression check.
 
-**Next Construction work beyond US-01 through US-05** — Implement [Start Race from Ready](inception/requirements/pr3-follow-up-requirements.md#construction-handoff--start-race-from-ready) within U-01. Carry the confirmed pet card and sprite into Session, run the race, and show the engine's finish order. Verify the complete journey in mock mode with a newly created pet and a prepared example.
+**Code Generation Part 2** — Step 16 is complete for Race and Session. [Individual approval B](audit.md#race-and-session-individual-code-review-approval) closed the event-order correction. Keep the current gameplay parameters unchanged. The [correction verification](construction/u-01/code/race-session-summary.md#cheer-at-a-habit-boundary) covers identical event and mock output, 89 passing Vitest checks, a final 28/28 Chrome pass after two initial failures before simulation and unchanged 100- and 500-seed comparisons. The [timing and balance findings](construction/u-01/code/race-session-summary.md#interpretation) require review before changing provisional parameters. The first profile included a long frame. Exact live visible ranking latency, the presentation setup, the cause of the two early browser failures and remote CI remain unconfirmed. The [subsequent delivery authorization](audit.md#race-and-session-pull-request-authorization) covers a commit, a push to the feature branch and a non-draft pull request to main. No merge, deployment, paid use or whole-unit verification is authorized.
+
+**Current handoff** — The [Start Race from Ready decision](inception/requirements/pr3-follow-up-requirements.md#construction-handoff--start-race-from-ready) applies to this area. The [story map](inception/application-design/unit-of-work-story-map.md#race-and-session) includes the autonomous race, cheer, official results, replay and restart. Keep whole-unit Build and Test pending until all U-01 areas are ready. The [open questions for Commentary](construction/u-01/functional-design/domain-entities.md#items-for-commentary-confirmation) and [mock exchange](construction/u-01/functional-design/domain-entities.md#mock-exchange) await agreement before shared type changes or live integration. The browser-local mock uses the approved call directions. Both fresh and prepared journeys reached Results with mocks. Keep commentary generation and speech with their lead.
 
 Keep application code in the repository and AI-DLC documentation under `aidlc-docs/`. Use repository-relative paths and redact personal machine paths from audit quotes.
