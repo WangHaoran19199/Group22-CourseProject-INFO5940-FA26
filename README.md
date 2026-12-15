@@ -25,11 +25,15 @@ By the December 16 final demo, one player will be able to create a pet from scra
 
 We meet in person once a week and use instant messaging apps to coordinate between meetings. We share development across three areas based on each member’s strengths and the needs of each feature. These areas cover creating and reviewing pets, running races and handling replay, and providing captions and spoken commentary. Kelan Mao runs the shared AI-DLC workflow. All five members discuss major decisions and review the work together before approving each stage.
 
-## Run pet creation locally
+## Play the local race
 
 1. Install Node.js 24 LTS and run `npm ci` from the repository root.
-2. Run `npm run dev:mock` and open [the mock site](http://127.0.0.1:5173). This runs pet creation through the Ready screen using local sample responses.
+2. Run `npm run dev:mock` and open [the mock site](http://127.0.0.1:5173). This mode uses local samples for Pet, mock captions and simulated audio. No API key is needed.
 3. To run the local server, copy `.env.example` to `.env`. Leave `PET_PROVIDER=mock` for local testing. For live pet creation, create a key in the [OpenAI API dashboard](https://platform.openai.com/api-keys), put it in `OPENAI_API_KEY` in `.env`, and remove `PET_PROVIDER=mock`. Keep `.env` private. Run `npm run build`, then `npm start`, and open [the local demo](http://127.0.0.1:8787).
+
+Select **Biscuit** or make a pet, confirm the card and press **Start Race**. Watch the middle lane. Try **Cheer** during the snack break with a click, Enter or Space. The button acknowledges the press immediately. If Biscuit chases first, the cheer waits for a free turn. The engine publishes all three places before the recap returns. **Race again** keeps the artwork and draws a new seed. **Back** restores Ready. **Restart** clears the session.
+
+The model and speech descriptions above describe the intended product. This Race and Session branch uses simulated Commentary and Speech even in the built app. Pet provider selection remains separate. Balance values are provisional. See the [module results and limitations](aidlc-docs/construction/u-01/code/race-session-summary.md).
 
 Run `npm test` for unit and property tests. With local Google Chrome installed, run `npm run test:e2e` for the browser journeys.
 

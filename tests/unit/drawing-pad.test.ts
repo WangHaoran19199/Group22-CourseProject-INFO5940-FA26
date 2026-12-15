@@ -9,6 +9,8 @@ const HEIGHT = 400;
 function setupPad() {
   const marks: Array<[x: number, y: number, radius: number, color: string]> = [];
   const listeners = new Map<string, (event: PointerEvent) => void>();
+  const captured = new Set<number>();
+  const release = vi.fn((id: number) => captured.delete(id));
   const noop = () => {};
   const context = {
     fillStyle: '',
@@ -31,8 +33,16 @@ function setupPad() {
     style: {},
     getBoundingClientRect: () => ({ left: 0, top: 0, width: WIDTH, height: HEIGHT }),
     getContext: () => context,
-    addEventListener: (name: string, listener: (event: PointerEvent) => void) => listeners.set(name, listener),
-    setPointerCapture: noop,
+    addEventListener(name: string, listener: (event: PointerEvent) => void) {
+      if (listeners.has(name)) throw new Error('Duplicate pointer listener');
+      listeners.set(name, listener);
+    },
+    removeEventListener(name: string, listener: (event: PointerEvent) => void) {
+      if (listeners.get(name) === listener) listeners.delete(name);
+    },
+    setPointerCapture: (id: number) => captured.add(id),
+    hasPointerCapture: (id: number) => captured.has(id),
+    releasePointerCapture: release,
   };
   const pad = new DrawingPad(canvas as unknown as HTMLCanvasElement);
   const onChange = vi.fn();
@@ -42,11 +52,76 @@ function setupPad() {
     pad,
     marks,
     onChange,
+    listeners,
+    captured,
+    release,
     pointer: (event: string, x: number, y: number) => {
       listeners.get(event)!({ clientX: x, clientY: y, pointerId: 1, buttons: event === 'pointerup' ? 0 : 1 } as PointerEvent);
     },
   };
 }
+
+describe('drawing pad lifecycle', () => {
+  it('releases capture, preserves Undo and invalidates previous handlers after Back', () => {
+    const { pad, marks, pointer, listeners, captured, release, onChange } = setupPad();
+    const staleDown = listeners.get('pointerdown')!;
+    const originalHandlers = [...listeners.keys()];
+    pointer('pointerdown', 20, 25);
+    pointer('pointerup', 20, 25);
+    const first = [...marks];
+    pointer('pointerdown', 70, 80);
+    const both = [...marks];
+    expect(captured.has(1)).toBe(true);
+    release.mockClear();
+    onChange.mockClear();
+
+    pad.suspend();
+    pad.suspend();
+    expect(release).toHaveBeenCalledExactlyOnceWith(1);
+    expect(captured.size).toBe(0);
+    expect(listeners.size).toBe(0);
+    pad.undo();
+    pad.clear();
+    const late = { pointerId: 1, clientX: 100, clientY: 120, buttons: 1 } as PointerEvent;
+    staleDown(late);
+    expect(marks).toEqual(both);
+    expect(onChange).not.toHaveBeenCalled();
+
+    pad.resume();
+    pad.resume();
+    expect([...listeners.keys()]).toEqual(originalHandlers);
+    staleDown(late);
+    pointer('pointermove', 100, 120);
+    pointer('pointerup', 100, 120);
+    expect(pad.strokeCount).toBe(2);
+    expect(marks).toEqual(both);
+    expect(onChange).not.toHaveBeenCalled();
+    pad.undo();
+    expect(marks).toEqual(first);
+    pointer('pointerdown', 30, 35);
+    pointer('pointercancel', 30, 35);
+    expect(captured.size).toBe(0);
+    expect(onChange).toHaveBeenCalledTimes(2);
+  });
+
+  it('permanently clears the drawing, Undo, capture and callbacks on disposal', () => {
+    const { pad, marks, pointer, listeners, captured, release, onChange } = setupPad();
+    const staleDown = listeners.get('pointerdown')!;
+    pointer('pointerdown', 50, 60);
+    pad.dispose();
+    pad.dispose();
+    pad.resume();
+    staleDown({ pointerId: 1, clientX: 60, clientY: 70 } as PointerEvent);
+    pad.undo();
+    expect(release).toHaveBeenCalledExactlyOnceWith(1);
+    expect(captured.size).toBe(0);
+    expect(listeners.size).toBe(0);
+    expect(pad.strokeCount).toBe(0);
+    expect(marks).toEqual([]);
+    expect(pad.onChange).toBeNull();
+    expect(onChange).not.toHaveBeenCalled();
+  });
+});
 
 const stroke = fc.record({
   x: fc.integer({ min: 0, max: WIDTH - 1 }),

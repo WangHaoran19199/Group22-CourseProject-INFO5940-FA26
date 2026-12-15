@@ -12,6 +12,9 @@ const PADDING = 16;
 export class DrawingPad {
   private strokes: Stroke[] = [];
   private active: Stroke | null = null;
+  private pointerId: number | null = null;
+  private detach: (() => void) | null = null;
+  private disposed = false;
   private nextId = 1;
   private ctx: CanvasRenderingContext2D;
   tool: Tool = 'pen';
@@ -25,11 +28,52 @@ export class DrawingPad {
     if (!ctx) throw new Error('Canvas 2D is not available');
     this.ctx = ctx;
     canvas.style.touchAction = 'none';
-    canvas.addEventListener('pointerdown', this.onDown);
-    canvas.addEventListener('pointermove', this.onMove);
-    canvas.addEventListener('pointerup', this.onUp);
-    canvas.addEventListener('pointerleave', this.onUp);
+    this.resume();
     this.redraw();
+  }
+
+  resume(): void {
+    if (this.disposed || this.detach) return;
+    const removals: Array<() => void> = [];
+    const detach = () => removals.forEach(remove => remove());
+    this.detach = detach;
+    for (const [name, handler] of [
+      ['pointerdown', this.onDown], ['pointermove', this.onMove],
+      ['pointerup', this.onUp], ['pointerleave', this.onUp],
+      ['pointercancel', this.onUp], ['lostpointercapture', this.onUp],
+    ] as const) {
+      // A listener from a previous editor activation stays inert even after Back.
+      const listener = (event: PointerEvent) => {
+        if (this.detach === detach) handler(event);
+      };
+      this.canvas.addEventListener(name, listener);
+      removals.push(() => this.canvas.removeEventListener?.(name, listener));
+    }
+  }
+
+  suspend(): void {
+    if (!this.detach) return;
+    this.detach();
+    this.detach = null;
+    this.endGesture();
+  }
+
+  dispose(): void {
+    if (this.disposed) return;
+    this.disposed = true;
+    this.suspend();
+    this.onChange = null;
+    this.strokes = [];
+    this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+  }
+
+  private endGesture(): void {
+    const id = this.pointerId;
+    this.pointerId = null;
+    this.active = null;
+    if (id !== null && this.canvas.hasPointerCapture?.(id) !== false) {
+      this.canvas.releasePointerCapture?.(id);
+    }
   }
 
   get strokeCount(): number {
@@ -37,16 +81,18 @@ export class DrawingPad {
   }
 
   undo(): void {
+    if (!this.detach) return;
     const stroke = this.strokes.pop();
     if (!stroke) return;
-    if (this.active === stroke) this.active = null;
+    if (this.active === stroke) this.endGesture();
     this.redraw();
     this.onChange?.();
   }
 
   clear(): void {
+    if (!this.detach) return;
+    this.endGesture();
     this.strokes = [];
-    this.active = null;
     this.redraw();
     this.onChange?.();
   }
@@ -69,7 +115,9 @@ export class DrawingPad {
   }
 
   private onDown = (e: PointerEvent): void => {
-    this.canvas.setPointerCapture(e.pointerId);
+    if (this.pointerId !== null) return;
+    this.canvas.setPointerCapture?.(e.pointerId);
+    this.pointerId = e.pointerId;
     const p = this.point(e);
     if (this.tool === 'eraser') {
       this.erase(p);
@@ -81,7 +129,7 @@ export class DrawingPad {
   };
 
   private onMove = (e: PointerEvent): void => {
-    if (e.buttons === 0) return;
+    if (e.pointerId !== this.pointerId || e.buttons === 0) return;
     const p = this.point(e);
     if (this.tool === 'eraser') {
       this.erase(p);
@@ -93,11 +141,11 @@ export class DrawingPad {
     }
   };
 
-  private onUp = (): void => {
-    if (this.active) {
-      this.active = null;
-      this.onChange?.();
-    }
+  private onUp = (e: PointerEvent): void => {
+    if (e.pointerId !== this.pointerId) return;
+    const changed = this.active !== null;
+    this.endGesture();
+    if (changed) this.onChange?.();
   };
 
   private paint(ctx: CanvasRenderingContext2D, strokes: readonly Stroke[], offset: Point, scale: number): void {

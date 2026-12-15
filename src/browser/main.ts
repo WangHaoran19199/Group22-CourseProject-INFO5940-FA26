@@ -1,29 +1,24 @@
-// Browser entry point. Until the Session, Engine and Commentary areas land,
-// this mounts the pet-creation steps on their own.
-//
-// VITE_PET_API=mock uses fixed synthetic responses (no server, no OpenAI).
-
 import { HttpPetApi, MockPetApi } from './client/pet-api';
 import { PetService } from './pet/pet-service';
-import { h } from './ui/dom';
-import { PetCreationView } from './ui/pet-creation-view';
+import { MockCommentary } from './session/commentary-mock';
+import { Session } from './session/session';
+import { mount } from './ui/app-view';
+import { RaceCanvas } from './ui/race-canvas';
+import { RaceView } from './ui/race-view';
 
 const useMock = import.meta.env.VITE_PET_API === 'mock';
-const api = useMock ? new MockPetApi() : new HttpPetApi();
-const service = new PetService(api, crypto.randomUUID());
-
-const view = new PetCreationView({
-  service,
-  mockMode: useMock,
-  onConfirmed: () => {}, // The Ready screen owns presentation until Session handles the handoff.
-});
-
-document.getElementById('app')!.append(
-  h(
-    'header',
-    { class: 'topbar' },
-    h('span', { class: 'logo', text: 'Draw & Dash' }),
-    useMock ? h('span', { class: 'badge badge-sun', text: 'Mock AI' }) : null,
-  ),
-  view.root,
-);
+function start() {
+  history.replaceState(null,'','#start');
+  const canvas = new RaceCanvas();
+  const session = new Session({
+    pet: new PetService(useMock ? new MockPetApi() : new HttpPetApi(), crypto.randomUUID()),
+    commentary: new MockCommentary(),
+    now: () => performance.now(),
+    newId: () => crypto.randomUUID(),
+    newSeed: () => crypto.getRandomValues(new Uint32Array(1))[0]!,
+    loadArt: (roster,signal) => canvas.load(roster,signal),
+  });
+  mount(document.getElementById('app')!,session,new RaceView(session,canvas),useMock,start);
+}
+window.addEventListener('pageshow', event => { if (event.persisted) start(); });
+start();

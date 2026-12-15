@@ -29,10 +29,12 @@ Setup follows [technical-environment.md](technical-environment.md). Layout follo
 | `src/shared/pet.ts`, `pet-validation.ts`, `pet-mock.ts`, `api-pets.ts` | Pet creation | `ConfirmedPet` handoff, habit catalog, limits, validation, fixtures. |
 | `src/browser/pet/` | Pet creation | `PetService`, drawing pad, voice recorder, prepared examples. |
 | `src/browser/ui/pet-creation-view.ts` | Pet creation | Step screens: start, draw, describe, send, check, ready. |
-| `src/browser/main.ts` | Session (temporary) | Mounts pet creation alone until Session exists. |
+| `src/browser/main.ts` | Session | Mounts a fresh session, editor, race view and controlled Commentary mock. |
 | `src/server/app.ts` | Shared | Express app; each area mounts its router here. |
 | `src/server/pets/` | Pet creation | Pet routes and the OpenAI adapter. |
-| `src/browser/engine/`, `session/`, `commentary/`, `speech/` | Race / Commentary | Not created yet. |
+| `src/browser/engine/` | Race | Deterministic movement, timed inputs, deltas and official results. |
+| `src/browser/session/` | Session | Browser-local ports, roster, projections, lifecycle and mock Commentary with simulated audio. |
+| `src/browser/ui/` | UI | Application navigation, race controls, Canvas rendering, layouts and results. |
 
 ## Handoff for other areas
 
@@ -50,7 +52,14 @@ const result = await pets.confirm(pets.loadExample(PREPARED_EXAMPLES[0]!)); // B
 if (result.ok) startRace(result.value);
 ```
 
-The habit catalog in `src/shared/pet.ts` (`snack-stop`, `chase-burst`, `post-scratch`, `nap-slowdown`) is a proposal. The race area owns trigger rules, magnitudes and durations; add or rename habits there together.
+The engine uses the four catalog habits with [provisional parameters](aidlc-docs/construction/u-01/functional-design/business-rules.md#initial-playtest-values). The snippet above illustrates a fixture. In the app, UI dispatches through SessionPort. Only Session calls Pet, Engine and Commentary. See the [event example](aidlc-docs/construction/u-01/functional-design/domain-entities.md#mock-exchange) and [open agreements](aidlc-docs/construction/u-01/functional-design/domain-entities.md#items-for-commentary-confirmation). Keep simulation seeds, session identity, artwork and source inputs out of Commentary. No live commentary route is required for this area.
+
+## Verify the local race
+
+- Use `npm run dev:mock` for the browser-only path. For the production build run `npm run build`, then `PET_PROVIDER=mock npm start` in a POSIX shell. In PowerShell set `$env:PET_PROVIDER = 'mock'` first and run `npm start`. Check the startup log says mock. Browser captions and audio are simulated in both paths.
+- Run `npm run typecheck`, `npm test` and `npm run test:e2e`. The test-only PR workflow runs every Vitest file with `FC_SEED=594022`. For a property failure, set `FC_SEED` and `FC_PATH` from the shrunk example and run `npm test -- <test-file> -t <property-name>` with the actual file and name. Restore the original environment after reproduction. Keep the separate engine seed and input schedule.
+- Run `npm exec --offline -- tsx tests/balance/race-balance.ts --seeds 100` for 1,100 groups. Use 500 for the expanded check. Compare the [observations](aidlc-docs/construction/u-01/code/race-session-summary.md#offline-balance). Investigate timing and habit differences before changing any parameters.
+- Follow the [Chrome protocol](aidlc-docs/construction/u-01/nfr-requirements/nfr-requirements.md#demo-laptop-targets) for fresh and prepared pets. Replay before recap, then restart. Check hidden-tab recovery, stale audio and foreground timing separately.
 
 ## Branches and records
 

@@ -1083,3 +1083,1405 @@ I tested PR [#2](https://github.com/WangHaoran19199/Group22-CourseProject-INFO59
 **Context**: Publication preparation for the creation follow-up. The user requested drafts. The branch changes remain local.
 
 ---
+
+## U-01 Race and Session request and repository preparation
+
+**Timestamp**: 2026-12-15T05:10:39Z
+
+**User Input**:
+
+```text
+I would like to begin the Construction work for the Race\
+and Session module of our Draw & Dash course project.\
+\
+Project: INFO 5940 Fall 2026 — Group 22\
+Repository:\
+https\://github.com/WangHaoran19199/Group22-CourseProject-INFO5940-FA26\
+\
+Local repository:\
+&#x20;[personal path redacted]/Group22-CourseProject-INFO5940-FA26\
+\
+I will be working on the Race and Session area, including\
+the race engine, race visualization, player interaction,\
+results, replay, and session management.\
+\
+Please STRICTLY follow the repository's existing AI-DLC\
+v1.0.1 workflow throughout this development process.\
+\
+\## 1. Repository preparation\
+\
+Before making any development changes:\
+\
+\- Inspect the current working tree, local branches, remote\
+&#x20; branches, and existing pull requests.\
+\- Preserve all existing local changes and untracked files.\
+\- Fetch the latest remote references and safely synchronize\
+&#x20; the local main branch using a fast-forward-only update.\
+\- Verify that PR #2 and PR #3 have been merged into main.\
+\- Check whether another team member has already started\
+&#x20; implementing the Race and Session module.\
+\- If there is no conflicting work, create and switch to\
+&#x20; a new branch named feature/race-session from the\
+&#x20; latest main branch.\
+\
+Do not overwrite or discard existing work.\
+\
+\## 2. Mandatory AI-DLC workflow\
+\
+Read and follow AGENTS.md and all applicable rule files\
+under .aidlc-rule-details/.\
+\
+This is an existing AI-DLC project. Resume the existing\
+workflow using the session continuity instructions.\
+\
+Read aidlc-docs/aidlc-state.md first when resuming the\
+project and load all relevant previous-stage artifacts,\
+including:\
+\
+\- README.md\
+\- vision.md\
+\- technical-environment.md\
+\- aidlc-docs/audit.md\
+\- Approved requirements and verification records\
+\- User stories and personas\
+\- Execution plan\
+\- Application design\
+\- Component methods and dependencies\
+\- Services and orchestration\
+\- Unit of work, dependency matrix, and story map\
+\- Existing Construction documentation\
+\- Existing application code and tests\
+\
+Respect the approved Inception decisions and the existing\
+formal unit U-01.\
+\
+Race and Session is a development area within U-01.\
+Do not create a separate formal unit or restart completed\
+Inception stages without a justified scope change.\
+\
+Follow all applicable Construction stages, including:\
+\
+1\. Functional Design\
+2\. NFR Requirements\
+3\. NFR Design\
+4\. Infrastructure Design applicability assessment\
+5\. Code Generation — Part 1: Planning\
+6\. Code Generation — Part 2: Generation\
+7\. Applicable verification and testing\
+\
+Respect the existing decision to skip Infrastructure\
+Design for the approved local runtime unless the\
+architecture materially changes.\
+\
+Distinguish module-level verification from the final\
+whole-unit Build and Test stage.\
+\
+Follow the exact stage-specific instructions, approval\
+gates, question formats, and completion messages defined\
+in the AI-DLC rule files.\
+\
+Do not generate application code before the required\
+design and code-generation plan approvals.\
+\
+Do not automatically approve any stage or design decision.\
+\
+\## 3. Documentation and audit requirements\
+\
+Maintain the shared AI-DLC workflow records throughout\
+the development process.\
+\
+\- Follow the repository's append-only audit logging rules.\
+\- Record actual prompts, responses, decisions, approvals,\
+&#x20; and verification results with accurate timestamps.\
+\- Maintain aidlc-docs/aidlc-state.md.\
+\- Update plan checkboxes immediately as work is completed.\
+\- Follow the existing Construction documentation structure.\
+\- Preserve historical records and other team members'\
+&#x20; contributions.\
+\- Follow the repository's content validation requirements.\
+\- Respect the existing extension configuration, including\
+&#x20; partial Property-Based Testing enforcement.\
+\- Do not fabricate team discussions, historical approvals,\
+&#x20; test results, or implementation evidence.\
+\- Clearly distinguish proposed decisions, individual\
+&#x20; decisions, and confirmed team approvals.\
+\- Identify any existing documentation that is outdated\
+&#x20; after the completed merges and reconcile it according\
+&#x20; to the applicable workflow rules.\
+\
+Keep application code outside aidlc-docs/.\
+\
+\## 4. Functional scope\
+\
+The primary scope is the approved Race and Session stories:\
+\
+\- US-06: Watch my pet's habits play out\
+\- US-07: Choose my moment to cheer\
+\- US-11: See the official finish order\
+\- US-13: Race again with the same pet\
+\- US-14: Restart when a required AI step fails\
+\
+Use the approved acceptance criteria as the source of\
+truth.\
+\
+The intended player journey is:\
+\
+Pet confirmation → Ready → Start Race → Race →\
+Results → Replay or Restart\
+\
+The implementation should support:\
+\
+\- One player-created pet and two computer-controlled pets.\
+\- One fixed racecourse lasting approximately 30 seconds.\
+\- Autonomous racing with shared movement rules.\
+\- The original confirmed pet artwork on the racecourse.\
+\- Visible pet-specific habits and sequential behavior\
+&#x20; resolution.\
+\- One optional timed cheer per race.\
+\- Engine-determined official rankings.\
+\- An ordered race event log.\
+\- Replay using the same confirmed pet and artwork.\
+\- Restart with proper session cleanup.\
+\
+Review the existing habit catalog, including snack-stop,\
+chase-burst, post-scratch, and nap-slowdown.\
+\
+Treat any unresolved gameplay parameters as design\
+decisions requiring the appropriate review.\
+\
+Do not hardcode race outcomes.\
+\
+\## 5. Race visualization and user experience\
+\
+The race should feel like a polished, playful, and\
+engaging browser game suitable for a live demonstration.\
+\
+Inspect the existing pet creation interface and maintain\
+visual consistency with its typography, colors, controls,\
+illustration style, and overall design language.\
+\
+Make race events visually understandable even when\
+commentary and sound are disabled.\
+\
+Ensure the player's original drawing remains recognizable\
+during the race.\
+\
+Present meaningful visual and gameplay design decisions\
+during the appropriate design stage for approval.\
+\
+Avoid unnecessary expansion beyond the approved MVP.\
+\
+\## 6. Coordination with AI Commentary\
+\
+Another development area will handle AI Commentary\
+and Speech.\
+\
+Respect the existing component boundaries between\
+UI, Session, Engine, Pet, Commentary, Speech, and API.\
+\
+Review and establish the shared contracts for:\
+\
+\- ConfirmedPet\
+\- RaceSetup\
+\- RaceBrief\
+\- TimedInput\
+\- RaceSnapshot\
+\- RaceEvent\
+\- RaceUpdate\
+\- FinishRecord\
+\- CommentaryView\
+\- SessionPort\
+\
+Follow the approved component-methods.md and\
+unit-of-work-dependency.md.\
+\
+Identify shared interface decisions early so they can\
+be coordinated with the Commentary developer before\
+implementation.\
+\
+Use suitable mock commentary adapters or fixtures to\
+allow independent development and testing.\
+\
+The race engine must continue running while commentary\
+requests are pending.\
+\
+Official rankings must always come from the race engine.\
+\
+Do not independently implement the full AI Commentary\
+or Speech module.\
+\
+Do not make paid OpenAI API calls during routine\
+development or testing.\
+\
+\## 7. Testing and quality\
+\
+After the required approvals, implement and verify the\
+module using the existing technology stack and testing\
+frameworks.\
+\
+Include appropriate:\
+\
+\- Unit tests\
+\- Property-based tests\
+\- Integration tests\
+\- Playwright browser tests\
+\- Manual gameplay verification\
+\- Regression checks for the existing pet creation flow\
+\
+Verify at minimum:\
+\
+\- A newly created pet can complete a race.\
+\- A prepared example can complete a race.\
+\- All three racers finish correctly.\
+\- Repeated cheer attempts cannot provide extra benefits.\
+\- Sequential habits behave correctly.\
+\- Identical simulation inputs produce reproducible\
+&#x20; events and rankings.\
+\- Race results are independent of commentary latency.\
+\- Replay resets race state while retaining the pet.\
+\- Previous race events and asynchronous responses cannot\
+&#x20; affect a new race.\
+\- Required failures support the approved restart behavior.\
+\
+Report actual test results and limitations honestly.\
+Do not claim a test passed unless it was executed.\
+\
+\## 8. Collaboration and approval\
+\
+Keep all repository documentation, source code, comments,\
+and approval artifacts in English.\
+\
+Communicate with me in Chinese.\
+\
+When a design decision is required, explain its practical\
+effect on gameplay, technical complexity, and integration\
+with other modules. Provide a recommended option and\
+explain the trade-offs.\
+\
+Use the required AI-DLC Markdown question-file format.\
+Do not skip approval gates for convenience or speed.\
+\
+Do not commit, push, create a pull request, merge,\
+or publish anything externally without my explicit\
+authorization.\
+\
+\## 9. Begin now\
+\
+Start by synchronizing the repository, inspecting the\
+existing AI-DLC workflow, and loading the relevant\
+approved artifacts.\
+\
+Confirm the actual current project status and identify\
+the correct next Construction stage for Race and Session.\
+\
+Then proceed according to the official AI-DLC rules\
+until the first required decision or approval gate.\
+\
+Do not jump directly into implementation.
+```
+
+**AI Response**: Checked the initial worktree, local and remote branches, worktrees, and GitHub pull requests. Read the existing state first and checked it again after synchronization. The sandbox could not resolve GitHub on the first fetch. The network-enabled fetch succeeded. Fast-forwarded local `main` from `368cea1` to `c9283fc` with no merge commit. Reported the integration order and stale publication instructions. Created and switched to local `feature/race-session` at the same revision. The only pre-existing untracked file was a PNG in the requirements directory. Its SHA-256 matched before and after.
+
+**Context**: The timestamp records entry creation after synchronization. The quoted request retains its original escaping with the personal directory redacted under the [shared record convention](construction/README.md). The requester chose to resume U-01. This is an individual direction to begin planning, with no new team approval or publication authority.
+
+GitHub returned three closed PRs and three branch heads. [PR #3](https://github.com/WangHaoran19199/Group22-CourseProject-INFO5940-FA26/pull/3) brought `28dc74b` into `feature/pet-creation` at `ff9f6f8` on 2026-12-14T12:42:20Z. [PR #2](https://github.com/WangHaoran19199/Group22-CourseProject-INFO5940-FA26/pull/2) brought that revision into `main` at `c9283fc` on 2026-12-14T13:03:08Z. Git ancestry checks confirmed both. Neither non-main head had unmerged work. No competing Race and Session implementation was visible in these refs or PRs. Private local work elsewhere is unknown. This supersedes the publication status in the December 14 drafts entry and does not extend the recorded test evidence.
+
+---
+
+## U-01 Race and Session continuity
+
+**Timestamp**: 2026-12-15T05:12:33Z
+
+**Continuity prompt**: Welcome back! I can see you have an existing AI-DLC project in progress.
+
+- **Project** — Draw & Dash, INFO 5940 Group 22.
+- **Current Phase** — CONSTRUCTION.
+- **Current Stage** — U-01 Functional Design, Race and Session.
+- **Last Completed** — Group 22 reviewed the pet creation follow-up on December 14. Units Generation remains the last completed Inception stage.
+- **Next Step** — Continue from the [Ready handoff](inception/requirements/pr3-follow-up-requirements.md#construction-handoff--start-race-from-ready) with the Functional Design plan and questions, or review previous work in the [execution plan](inception/plans/execution-plan.md).
+
+**Context**: The opening request explicitly directs continuation in Race and Session. The [December 13 handoff](audit.md#pr-3-follow-up-story-plan-approved-and-race-handoff-scheduled) and [PR discussion](https://github.com/WangHaoran19199/Group22-CourseProject-INFO5940-FA26/pull/3#issuecomment-7683548333) agree. The search returned no open GitHub issues. The PR #3 amendment's limited stage skips apply only to those creation fixes. The existing execution plan selects Functional Design for new race rules. No unit, architecture or Inception scope change.
+
+**AI Response**: Reported the branch, preserved PNG, visible scope and next stage. Loaded the shared audit and state, approved inputs, requirement decisions and addendum, story plan, persona and acceptance criteria, workflow and design plans, component and service contracts, unit dependencies and map, prior Construction records, and existing source, configuration and tests. Checked the continuity, validation, question and Construction rules. Skipped the disabled Resiliency and Security Baselines. NFR-04 still applies. Partial Property-Based Testing enforces PBT-02, PBT-03, PBT-07, PBT-08 and PBT-09 at their applicable stages. PBT-01 is advisory for Functional Design.
+
+**Interface inspection**: Used an isolated export of `c9283fc`, offline lockfile dependencies, browser-only mock mode and Playwright CLI with Chrome. Selected Biscuit, inspected Check and confirmed to Ready. The card displayed the example artwork, Snack lover and Chaser. The actions were Change habits and Make another pet. No Start Race was present. The console reported a missing favicon (404). Closed the preview. This was a visual inspection of existing work, without an OpenAI call, automated suite run or race verification.
+
+---
+
+## U-01 Race and Session Functional Design input requested
+
+**Timestamp**: 2026-12-15T05:16:06Z
+
+**AI Response**: Corrected the current state and both earlier publication status lines in the shared code-generation record. The Construction index distinguishes the merged revision from the historical area checklist and original review prompts. Preserved the earlier approval artifacts, original area notes and verification limits. Reported that Ready's actions were below the 1280 × 720 viewport, that nine race and session contracts need coordination alongside the existing ConfirmedPet, and that a cheer during a pause may need distinct acceptance and movement times. These are observations and proposals.
+
+**Context**: Functional Design Steps 1–4 for US-06, US-07, US-11, US-13 and US-14. Extended the [existing U-01 plan](construction/plans/u-01-functional-design-plan.md#race-and-session) with the checklist, story checks, [contract discussion](construction/plans/u-01-functional-design-plan.md#coordination-before-implementation) and questions. The merge confirms the creation handoff only. No race parameters, shared field layouts or designs have been approved. No team outreach, application or test changes, test suite execution, commits, pushes or pull requests.
+
+**Validation**: Parsed the Markdown and tables, checked the five story rows, ten contract rows, thirteen question headings, separated choices, final Other options and empty answer tags. Checked the new internal links and heading targets, preserved audit and plan prefixes, clean index, untracked PNG digest and documentation-only diff. `git diff --check` passed. No diagrams were added. Module verification and whole-unit Build and Test remain pending.
+
+**Input prompt**: Please complete the [13 Functional Design questions](construction/plans/u-01-functional-design-plan.md#question-1) by entering one letter after each `[Answer]:` tag. For Other, add your preference after the letter. Identify any confirmed team decisions and let me know when the file is complete.
+
+**Status**: Waiting at Functional Design Step 5. Check all answers for completeness, ambiguity and conflict before extending the four design artifacts. Their separate review follows drafting. The existing Infrastructure Design skip still applies to the local architecture. No later stage has started for this area.
+
+---
+
+## Race and Session individual design input
+
+**Timestamp**: 2026-12-15T05:23:44Z
+
+**User Input**:
+
+```text
+Please record the following as my individual design\
+decisions for the Race and Session Functional Design\
+questions.\
+\
+Q1: A\
+Q2: A\
+Q3: A\
+Q4: A\
+Q5: A\
+Q6: A\
+Q7: A\
+Q8: A\
+Q9: A\
+Q10: A\
+Q11: A\
+Q12: A\
+Q13: A\
+\
+Please enter these selections into the corresponding\
+[Answer] fields in the Functional Design Plan.\
+\
+I have the following additional design considerations.\
+\
+1\. Game balance and replayability\
+\
+Keep the proposed habit parameters as initial values for\
+playtesting. During verification, simulate multiple races\
+with different seeds and habit combinations to assess\
+whether any pet has a disproportionate advantage.\
+\
+Preserve reproducibility for testing while allowing fresh\
+randomness during normal replay. Do not hardcode winners\
+or race outcomes.\
+\
+2\. Cheer feedback\
+\
+Provide immediate visual feedback when the player cheers,\
+even if the actual speed boost is queued.\
+\
+Clearly distinguish a queued cheer, an active cheer boost,\
+and an autonomous chase effect through visual feedback\
+and event records.\
+\
+3\. Race visualization\
+\
+Prioritize an engaging side-scrolling race experience\
+with a smooth tracking camera, three visible lanes,\
+recognizable hand-drawn scenery, track landmarks, and\
+a clear finish line.\
+\
+Keep all three racers visible and make the player's pet\
+easy to identify throughout the race.\
+\
+Preserve the existing visual identity of the pet creation\
+interface and the original artwork of each pet.\
+\
+4\. Commentary integration\
+\
+Ensure that event types, timing, race identifiers,\
+standings, and finish records are clearly defined for\
+the Commentary developer.\
+\
+Prepare concise shared interface documentation and\
+representative mock event examples for team coordination.\
+Identify shared decisions that still require confirmation\
+from the Commentary developer.\
+\
+5\. Demo reliability\
+\
+Prioritize a complete, stable, playable race experience\
+within the approved MVP scope. Support independent\
+development and verification with mock commentary.\
+\
+Please treat these as my individual design inputs.\
+Do not record them as confirmed team approvals.\
+\
+Check the answers for contradictions or ambiguities.\
+If clarification is required, follow the prescribed\
+AI-DLC clarification process.\
+\
+Otherwise, proceed with generating the four Functional\
+Design artifacts according to the existing AI-DLC rules.\
+\
+Present the completed Functional Design for review\
+and wait for explicit approval before moving to the\
+next required stage.\
+\
+Do not begin application code generation yet.
+```
+
+**AI Response**: Resumed U-01 at Functional Design Step 5. Checked the working branch, shared state and the wording of the 13 pending questions before entering the selections. The requester directed a consistency check followed by documentation for review if the answers are clear.
+
+**Context**: These are individual choices. This request authorizes preparation of Functional Design artifacts only. No group approval, agreement with the Commentary developer or permission for application code is implied.
+
+---
+
+## Race and Session Functional Design answer validation
+
+**Timestamp**: 2026-12-15T05:24:44Z
+
+**User Input**: The [individual design input](#race-and-session-individual-design-input) above supplies all 13 selections and five considerations.
+
+**AI Response**: Entered A for each of Q1–Q13 in the [U-01 plan](construction/plans/u-01-functional-design-plan.md#race-and-session). Matched every numbered field to the supplied letter and reviewed each choice against the question and the story criteria. A fresh replay seed and deterministic verification have separate purposes. Accepting a cheer immediately can coexist with a later boost. Back, replay and full restart have distinct effects. Shared terminology and the handling of optional highlights still need coordination. No answer is unclear or contradictory, so no clarification file was needed.
+
+**Validation**: A pre-write rendering check found that CommonMark treated bare filled answer lines as link definitions and hid all 13. Preserved each exact answer line in a plain-text block and verified that all 13 are visible. The historical creation checklist remains intact.
+
+**Context**: Step 5 complete. Step 6 is limited to documentation for review. The disabled Resiliency and Security Baselines were skipped. NFR-04 still applies. Partial Property-Based Testing retains PBT-02, PBT-03 and PBT-07 through PBT-09 in the applicable later stages. PBT-01 is advisory here. No design approval has been recorded.
+
+---
+
+## Race and Session Functional Design artifacts and review request
+
+**Timestamp**: 2026-12-15T05:31:06Z
+
+**User Input**: See the complete [individual design input](#race-and-session-individual-design-input). No subsequent decision has been received.
+
+**AI Response**: Extended the four U-01 artifacts for US-06, US-07, US-11, US-13 and US-14. Kept the earlier creation records and separated the proposals from confirmed decisions. The [business logic model](construction/u-01/functional-design/business-logic-model.md) covers entry through Results, repeated play, cleanup and failed or late operations. The [business rules](construction/u-01/functional-design/business-rules.md) cover initial tuning, one cheer, ordered effects, official places and a later multi-seed comparison across 11 habit sets. The [frontend design](construction/u-01/functional-design/frontend-components.md) keeps the original drawings and three lanes visible and separates press feedback, chase and active boost. The [domain model](construction/u-01/functional-design/domain-entities.md) proposes ten contracts, event meanings and a synthetic brief, update and finish record. Commentary field conventions, freshness, optional highlight failures and mock agreement remain open. No team communication or approval is claimed.
+
+**Verification**: Checked the selections, pending review field, Markdown rendering, table structure, links and fragments. Parsed the sample JSON and checked 19 events for consistent identities, order, times, causal references, standings and finish rows. Checked the unchanged prior text, audit prefix and original untracked image. The index was clean and git diff --check reported no errors. These are documentation checks only. No race simulation, balance assessment, application test or paid provider call took place.
+
+**PBT Compliance**: Partial enforcement. PBT-01 compliant for this design, advisory. The [component properties](construction/u-01/functional-design/business-rules.md#testable-properties) carry forward to planning. PBT-02, PBT-03, PBT-07, PBT-08 and PBT-09 are N/A at Functional Design and enforced at their applicable later stages. PBT-04, PBT-05, PBT-06 and PBT-10 are N/A at this stage and advisory. Resiliency and Security Baselines remain disabled. NFR-04 remains applicable.
+
+**Context**: U-01, Functional Design Steps 6–8. The [plan](construction/plans/u-01-functional-design-plan.md#race-and-session) and [state](aidlc-state.md#race-and-session-within-u-01) record artifact completion with approval open. Within-step input timing, equal-position pass handling, camera bounds and the balance comparison method are proposals for review. No NFR Requirements work or code generation has begun for this area.
+
+**Approval prompt**: Functional Design Complete - U-01. Please examine the functional design artifacts at: `aidlc-docs/construction/u-01/functional-design/`
+
+- **Request Changes** - Ask for modifications to the functional design based on your review
+- **Continue to Next Stage** - Approve functional design and proceed to **NFR Requirements**
+
+**Status**: Awaiting an explicit response in the [review record](construction/plans/u-01-race-session-functional-design-review-questions.md). No choice has been inferred.
+
+---
+
+## Race and Session individual Functional Design approval
+
+**Timestamp**: 2026-12-15T05:42:49Z
+
+**User Input**:
+
+```text
+[Answer]\: B\
+\
+I approve the current Race and Session Functional Design\
+as my individual design approval and authorize proceeding\
+to the NFR Requirements stage.\
+\
+The four Functional Design artifacts are consistent with\
+my selected design decisions and the intended gameplay\
+experience.\
+\
+Please carry the following considerations forward into\
+the applicable design and verification stages:\
+\
+1\. Evaluate whether the Cheer mechanic meaningfully\
+&#x20;  influences race outcomes across different seeds,\
+&#x20;  habit combinations, and activation times.\
+\
+2\. Ensure that the UI, event log, and Commentary contract\
+&#x20;  can distinguish between an unused cheer and an accepted\
+&#x20;  cheer that never became an active boost before finishing.\
+\
+3\. Keep gameplay parameters provisional until actual\
+&#x20;  balance testing has been completed.\
+\
+4\. Keep the outstanding Commentary interface decisions\
+&#x20;  pending coordination with the Commentary developer.\
+\
+Please record this as my individual approval only.\
+\
+Continue strictly following the existing AI-DLC workflow,\
+update the required audit and state records, and proceed\
+to NFR Requirements.\
+\
+Present the next required decisions or approval gate\
+before advancing further.
+```
+
+**AI Response**: Accepted B in the [review record](construction/plans/u-01-race-session-functional-design-review-questions.md) as the requester's explicit individual approval of the four Race and Session Functional Design artifacts. The decision closes this area's Functional Design review within U-01 and authorizes NFR Requirements. Carry the four considerations forward into the relevant requirements, design and verification work.
+
+**Context**: Functional Design Steps 8–9. The response does not grant Group 22 approval, confirm the Commentary contract, settle balance values or authorize code generation. The approved scope and local runtime are unchanged.
+
+---
+
+## Race and Session NFR Requirements input requested
+
+**Timestamp**: 2026-12-15T05:46:38Z
+
+**User Input**: The [preceding individual approval](#race-and-session-individual-functional-design-approval) authorizes this stage. No NFR selections have been received.
+
+**AI Response**: Recorded B and completed the Functional Design checklist for this area only. Updated the review status, the [shared state](aidlc-state.md#race-and-session-within-u-01) and the four design records. Carried the requester's conditions into the [NFR Requirements plan](construction/plans/u-01-nfr-requirements-plan.md#race-and-session). Reviewed the approved stories, NFR-01 through NFR-06, local runtime, handoffs, prior creation evidence and test dependencies. The current expired value alone cannot tell whether Cheer was accepted. Documented three [terminal cases](construction/plans/u-01-nfr-requirements-plan.md#cheer-evidence-at-the-players-finish) for the UI, ordered events and Commentary handoff. No field changes or Commentary agreement are assumed.
+
+**Assessment**: The plan proposes paired comparisons of no cheer and different press times, with separate queued and boundary cases. Distinguish improved placement from a change due solely to timing. Sampling, response limits, waiting limits and review thresholds are proposals. Gameplay parameters remain provisional. The current mock launch path covers Pet only. Commentary fixtures and fake speech remain future work.
+
+**Extension check**: The configured Resiliency and Security Baselines were skipped. NFR-04 remains binding. Under Partial PBT, the TypeScript manifest and lockfile specify fast-check 4.11.0 with Vitest 5.1.1. The existing tests contain generators. Confirm PBT-09 in the technology record after answers. PBT-02, PBT-03, PBT-07 and PBT-08 remain for later stages. The inspection shell reported Node v26.0.0 and npm 11.12.1. This is not evidence of a run on the selected Node 24.22.3 demo setup.
+
+**Verification**: Checked the individual review field, all 13 prior selections, the previous audit prefix and the complete approval input. Verified nine numbered questions with separate A, B, X and visible empty answer fields, local links, parsed Markdown and primary trial counts. The prior NFR artifacts remain unchanged. Documentation checks only. No application code, race simulations, browser tests, paid calls, commits or publication.
+
+**Input prompt**: The [NFR Requirements plan](construction/plans/u-01-nfr-requirements-plan.md#how-to-respond) contains nine questions covering display, responsiveness, interruptions, required waits, repeated play, duration, balance sample, cheer impact and diagnostic evidence. Enter one letter after each [Answer]: tag. Select X and describe any alternative. Confirm when all nine are complete.
+
+**Context**: Steps 1–4 complete. Wait at Step 5 for all answers and resolve any ambiguity before extending either NFR artifact. Explicit review of both artifacts remains a later gate.
+
+---
+
+## Race and Session individual NFR Requirements decisions
+
+**Timestamp**: 2026-12-15T05:49:12Z
+
+**User Input**:
+
+```text
+Please record the following as my individual NFR\
+Requirements decisions for Race and Session.\
+\
+Q1: A\
+Q2: A\
+Q3: A\
+Q4: A\
+Q5: A\
+Q6: A\
+Q7: A\
+Q8: A\
+Q9: A\
+\
+Please enter these selections into the corresponding\
+[Answer] fields in the NFR Requirements Plan.\
+\
+I have the following additional considerations for\
+verification and measurement.\
+\
+1\. Demo reliability\
+\
+Prioritize stable performance on the actual demo laptop.\
+Verify the required viewport sizes in Chrome and also\
+perform a visual smoke test using the actual presentation\
+window size.\
+\
+2\. Balance simulation\
+\
+Use the proposed 100 fixed seeds and 4,400 primary\
+simulation trials as the initial assessment.\
+\
+Keep the simulation independent of rendering, network\
+requests, and paid AI services.\
+\
+Expand to 500 seeds before proposing gameplay parameter\
+changes.\
+\
+3\. Cheer effectiveness and timing\
+\
+Evaluate the two proposed metrics separately:\
+\
+\- Whether cheering improves the player's final placement.\
+\- Whether choosing a different cheer time changes the\
+&#x20; player's final placement.\
+\
+Use matched seeds, identical racer configurations, and\
+consistent opponent setups for meaningful comparisons.\
+\
+Calculate the proposed thresholds using the 1,100\
+matched seed-and-habit groups as the denominator,\
+rather than the 4,400 individual races.\
+\
+Report overall results and results by habit combination.\
+\
+Treat the 10% and 5% thresholds as provisional review\
+triggers. They should prompt investigation rather than\
+automatic gameplay adjustments.\
+\
+4\. Commentary and failure handling\
+\
+Keep the proposed 15-second timeout for required\
+Commentary operations subject to coordination with\
+the Commentary developer.\
+\
+Ensure that delayed responses, hidden-tab recovery,\
+replay, and restart cannot introduce outdated captions\
+or speech into the active race.\
+\
+5\. Evidence and documentation\
+\
+Keep performance targets, planned experiments, and\
+actual measured results clearly distinguished.\
+\
+Do not report simulation or testing results until\
+they have actually been executed.\
+\
+Please record these as individual decisions only.\
+\
+Check the answers for ambiguity or contradictions.\
+If no clarification is needed, proceed with preparing\
+the NFR Requirements and Technology Stack Decisions\
+artifacts according to the existing AI-DLC workflow.\
+\
+Present both artifacts for explicit approval before\
+proceeding to NFR Design.\
+\
+Do not begin application code generation yet.Given the upcoming December 16 demo deadline,\
+please maximize efficiency while maintaining strict\
+AI-DLC compliance.\
+\
+\- Keep each stage focused on essential requirements.\
+\- Consolidate related questions into a single batch.\
+\- Avoid redundant questions already resolved by\
+&#x20; approved project documents.\
+\- Recommend practical defaults for technical decisions.\
+\- Keep explanations concise and decision-oriented.\
+\- Proceed autonomously between required approval gates.\
+\- Do not introduce unnecessary documentation or scope.\
+\
+Preserve all mandatory AI-DLC stages, audit records,\
+and explicit approval requirements.
+```
+
+**AI Response**: Resumed at NFR Requirements Step 5 on the existing Race and Session branch. The response supplies the nine individual choices, measurement conditions and a request to keep subsequent stages focused while preserving all review gates.
+
+**Context**: U-01, Race and Session only. The answers authorize drafting the two artifacts if consistent. The requester has not approved the artifacts, finalized team contracts or authorized NFR Design or code generation.
+
+---
+
+## Race and Session NFR Requirements answer validation
+
+**Timestamp**: 2026-12-15T05:50:01Z
+
+**User Input**: See the full [individual NFR decisions](#race-and-session-individual-nfr-requirements-decisions).
+
+**AI Response**: Entered A in the nine numbered [plan fields](construction/plans/u-01-nfr-requirements-plan.md#how-to-respond) and checked all nine against the supplied choices and the rendered text. The presentation-window check supplements Q1. Q2 uses visible rounds and Q3 separately exercises hidden time. Q4 sets mock expectations while live coordination remains open. Q5 and Q9 preserve isolation and synthetic evidence. Q6 measures duration per race. Q7 and Q8 compare placements per matched group. Fewer than 110 improved groups or fewer than 55 timing-sensitive groups would trigger separate investigations in the initial set. No answer required clarification.
+
+**Context**: Step 5 complete. These are proposed measurements under individual decisions. No race has been simulated. Step 6 covers the two existing U-01 NFR artifacts only.
+
+---
+
+## Race and Session NFR Requirements artifacts and review request
+
+**Timestamp**: 2026-12-15T05:51:46Z
+
+**User Input**: The [nine individual decisions and measurement instructions](#race-and-session-individual-nfr-requirements-decisions) remain the latest response. No artifact approval has been received.
+
+**AI Response**: Extended the existing [NFR requirements](construction/u-01/nfr-requirements/nfr-requirements.md#race-and-session) and [technology stack decisions](construction/u-01/nfr-requirements/tech-stack-decisions.md#race-and-session) for review. Preserved the earlier Pet records. Added the actual presentation-window smoke check, foreground limits, hidden-time recovery, stale response checks, five replay cycles and synthetic evidence requirements. Recorded the paired comparison of 1,100 groups overall and 100 per habit set. The 4,400 primary races supply the duration distribution. Both cheer triggers are provisional. Any tuning proposal requires an expanded 500-seed comparison. The 15-second Commentary deadline is a mock target pending coordination for live use.
+
+**Verification**: A pre-write link check caught a reference to a section that did not yet exist in the technology record. No file was written on that attempt. Used the file link, then checked Markdown, references, answer rendering, preserved records, arithmetic, the audit prefix and git diff --check. Cross-checked locked versions and inspected the integrity-matched local fast-check declarations for generators, shrinking and seed/path replay. These were documentation and dependency checks only. No application code, tests, simulations, device measurements, provider calls or publication.
+
+**PBT Compliance**: PBT-09 compliant for NFR Requirements. TypeScript uses the declared fast-check 4.11.0 dependency with Vitest 5.1.1. PBT-02, PBT-03, PBT-07 and PBT-08 are N/A here and enforced later. PBT-01, PBT-04, PBT-05, PBT-06 and PBT-10 are advisory and N/A at this stage. Skipped the disabled Resiliency and Security Baselines. NFR-04 remains binding.
+
+**Context**: U-01 NFR Requirements Steps 6–8. Updated the plan and state. The [review field](construction/plans/u-01-race-session-nfr-requirements-review-questions.md) is empty. Only explicit approval opens NFR Design.
+
+**Approval prompt**: NFR Requirements Complete - U-01. Please examine the NFR requirements at: `aidlc-docs/construction/u-01/nfr-requirements/`
+
+- **Request Changes** - Ask for modifications to the NFR requirements based on your review
+- **Continue to Next Stage** - Approve NFR requirements and proceed to **NFR Design**
+
+---
+
+## Race and Session individual NFR Requirements approval
+
+**Timestamp**: 2026-12-15T05:53:30Z
+
+**User Input**:
+
+```text
+[Answer]\: B\
+\
+I approve both the NFR Requirements and Technology\
+Stack Decisions for Race and Session as my individual\
+approval.\
+\
+Please proceed to NFR Design in accordance with the\
+existing AI-DLC workflow.\
+\
+Keep the outstanding Commentary coordination items\
+open and preserve all approved verification targets.\
+\
+Consolidate necessary design questions into one batch,\
+avoid revisiting resolved decisions, and prioritize\
+practical implementation for the upcoming demo.\
+\
+Present the next required approval gate when ready.
+```
+
+**AI Response**: Received B for the [review of both artifacts](construction/plans/u-01-race-session-nfr-requirements-review-questions.md). The requester individually approves the Race and Session NFR Requirements and Technology Stack Decisions within U-01. This opens NFR Design with all verification targets retained.
+
+**Context**: NFR Requirements Steps 8–9. The decision does not establish Group 22 sign-off or Commentary agreement. No subsequent design, code plan or application change is approved.
+
+---
+
+## Race and Session NFR Design input requested
+
+**Timestamp**: 2026-12-15T05:55:31Z
+
+**User Input**: The [individual approval of both NFR artifacts](#race-and-session-individual-nfr-requirements-approval) is the latest response. No NFR Design answers have been supplied.
+
+**AI Response**: Recorded B in the review file, closed this area's NFR Requirements checklist and updated the shared state. Checked the approved requirements and stack, the execution plan, component handoffs, prior U-01 design and merged creation view. The current entry point has an empty confirmation callback. The creation view manages hash navigation and its disposal resets Pet. The [NFR Design plan](construction/plans/u-01-nfr-design-plan.md#race-and-session) covers five open decisions in one batch. It leaves the verification targets intact and shared Commentary items pending.
+
+**Context**: U-01 NFR Design Steps 1–4. The approved scope is one local round at a time. Larger loads are confined to the offline balance check. Resiliency and Security Baselines were skipped per configuration. Required failure handling and NFR-04 still apply. Partial PBT has no separate rule at this stage. The framework decision and functional properties carry forward.
+
+**Verification**: Confirmed the approved requirements and technology text by comparing hashes after excluding only the approval label replacement. Checked the previous audit prefix, original image, nine prior selections, review answer B, five categories, separate options, empty answer fields, local references and preserved Pet plan. A syntax error in the temporary combined verification command was corrected and the checks reran successfully. No application tests or simulations were run. The two existing NFR Design artifacts remain unchanged.
+
+**Input prompt**: The [U-01 NFR Design plan](construction/plans/u-01-nfr-design-plan.md#how-to-respond) contains five questions about the Ready handoff, retiring asynchronous work, drawing the scene, protecting player data and running balance comparisons. Enter one letter after each [Answer]: tag. Use X and describe any alternative. Confirm when all five are complete.
+
+**Status**: Wait at Step 5. Review all answers before generating the two design artifacts. Their approval is a separate gate.
+
+---
+
+## Race and Session individual NFR Design decisions
+
+**Timestamp**: 2026-12-15T05:58:44Z
+
+**User Input**:
+
+```text
+Please record my individual NFR Design decisions:\
+\
+Q1: A\
+Q2: A\
+Q3: A\
+Q4: A\
+Q5: A\
+\
+Preserve all previously approved functional requirements\
+and performance targets.\
+\
+Ensure that inactive creation controls and listeners\
+cannot interfere with the race, and that a full restart\
+clears all previous session data.\
+\
+Keep the outstanding Commentary coordination items open.\
+\
+Proceed with generating the NFR Design Patterns and\
+Logical Components artifacts according to AI-DLC.\
+\
+Present both documents for explicit approval before\
+continuing to the next required stage.
+```
+
+**AI Response**: Resumed at NFR Design Step 5. The requester supplied five individual selections and requested both U-01 design documents for explicit review. Preserve all approved targets, isolate the suspended creation view and clear the whole session on restart.
+
+**Context**: These answers guide the design. They do not approve the resulting artifacts, close Commentary coordination, authorize a later stage or represent Group 22 approval.
+
+---
+
+## Race and Session NFR Design answer validation
+
+**Timestamp**: 2026-12-15T05:59:25Z
+
+**User Input**: See the complete [individual decisions](#race-and-session-individual-nfr-design-decisions).
+
+**AI Response**: Matched each numbered choice to A in the [U-01 design plan](construction/plans/u-01-nfr-design-plan.md#how-to-respond) and verified all five rendered answer lines. The suspended editor is reusable within the same session. Full restart invalidates both identities and removes that editor. Race cleanup, one visible race Canvas, explicit outgoing fields and sequential offline comparisons are compatible with this distinction. No ambiguous or conflicting answers required clarification.
+
+**Context**: Step 5 complete. The merged creation view owns hash and page listeners and resets Pet on disposal. Pet edits can retain a revision and the service holds a fixed session ID. Account for these constraints in Step 6. The approved requirements and targets remain unchanged.
+
+---
+
+## Race and Session NFR Design artifacts and review request
+
+**Timestamp**: 2026-12-15T06:01:30Z
+
+**User Input**: The [five individual selections](#race-and-session-individual-nfr-design-decisions) are the latest response. Neither resulting document has been approved.
+
+**AI Response**: Extended the shared [NFR design patterns](construction/u-01/nfr-design/nfr-design-patterns.md#race-and-session) and [logical components](construction/u-01/nfr-design/logical-components.md#race-and-session) for U-01. The design preserves the editor on Back, disables inactive handlers and disallows stale actions after restoration. Full restart invalidates both identities, drops the suspended editor and all prior session data, and uses a new session. Results retains the current recap subscription until retirement. The single race Canvas, explicit field selection and one-group-at-a-time offline comparison follow the individual choices. A renewed editor activation identity and one race history entry are proposed implementation details for review.
+
+**Verification**: Checked choices against the complete input, rendered Markdown, references, historical Pet records, the previous audit prefix, all six approved functional and NFR files, measurement targets, and the original untracked image. No approved target was changed. These are document checks. No application code, simulations, browser runs, test results, live provider calls or publishing.
+
+**PBT Compliance**: No PBT rule is assigned to NFR Design itself. PBT-01 through PBT-10 are N/A at this stage. PBT-09 was assessed with the stack. Partial enforcement carries PBT-02, PBT-03, PBT-07 and PBT-08 forward. The disabled Resiliency and Security Baselines were skipped. Recovery and NFR-04 still apply.
+
+**Context**: U-01 NFR Design Steps 6–8. The [plan](construction/plans/u-01-nfr-design-plan.md#race-and-session) and [state](aidlc-state.md#race-and-session-within-u-01) show both documents ready with the [review field](construction/plans/u-01-race-session-nfr-design-review-questions.md) empty. Commentary coordination remains open. Only after approval, reassess Infrastructure Design applicability. The execution plan skips it for the unchanged local runtime. A code-generation plan still requires separate approval.
+
+**Approval prompt**: NFR Design Complete - U-01. Please examine the NFR design at: `aidlc-docs/construction/u-01/nfr-design/`
+
+- **Request Changes** - Ask for modifications to the NFR design based on your review
+- **Continue to Next Stage** - Approve NFR design and proceed to **Code Generation Part 1 (Planning)**
+
+---
+
+## Race and Session individual NFR Design approval
+
+**Timestamp**: 2026-12-15T06:02:48Z
+
+**User Input**:
+
+```text
+[Answer]\: B\
+\
+I approve both the NFR Design Patterns and Logical\
+Components documents for Race and Session as my\
+individual approval, including the proposed editor\
+activation identity and browser history management.\
+\
+Please reassess Infrastructure Design applicability.\
+If the existing local runtime remains unchanged,\
+retain the approved skip decision and proceed directly\
+to Code Generation Part 1 (Planning).\
+\
+Prepare a complete, implementation-ready code generation\
+plan covering all required features, affected files,\
+integration points, and verification procedures.\
+\
+Prioritize a stable, visually engaging, playable demo.\
+Keep outstanding Commentary coordination items open.\
+\
+Follow all required AI-DLC procedures and present the\
+complete code generation plan for explicit approval\
+before implementation.
+```
+
+**AI Response**: Received B for the [NFR Design review](construction/plans/u-01-race-session-nfr-design-review-questions.md). The requester approves both designs individually, including editor activation identity and history management. This authorizes the infrastructure applicability check and, if the local runtime is unchanged, Code Generation Part 1.
+
+**Context**: U-01 Race and Session, NFR Design Steps 8–9. No team approval, Commentary agreement, code-plan approval or permission to generate application code is inferred.
+
+---
+
+## Race and Session Infrastructure Design applicability
+
+**Timestamp**: 2026-12-15T06:03:35Z
+
+**User Input**: The [individual NFR Design approval](#race-and-session-individual-nfr-design-approval) instructs a reassessment and retention of the approved skip when the runtime is unchanged.
+
+**AI Response**: Retain SKIP for this area. The [execution plan](inception/plans/execution-plan.md#construction-forecast-for-december-16) and [technical environment](../technical-environment.md#local-runtime-and-deployment) already define deployment. [Vite](../vite.config.ts) serves the browser locally and proxies the API. [Express](../src/server/index.ts) binds loopback and serves the local build. [Logical components](construction/u-01/nfr-design/logical-components.md#race-and-session) keep one active game in browser memory. No new compute service, persistent storage, messaging service, network route, gateway, monitoring service or shared hosting is required. The serial offline simulation and a test-only CI job do not change the game runtime.
+
+**Context**: No provisioning plan, infrastructure documents or infrastructure approval are needed under the existing decision. Reassess on material architecture change. Proceed to Code Generation Part 1 only. The team has not confirmed Commentary details. The disabled Resiliency and Security Baselines remain skipped. NFR-04 and Partial PBT apply.
+
+---
+
+## Race and Session code generation plan review
+
+**Timestamp**: 2026-12-15T06:09:06Z
+
+**User Input**: See the complete [individual NFR Design approval and planning request](#race-and-session-individual-nfr-design-approval).
+
+**AI Response**: Prepared the [complete U-01 Race and Session plan](construction/plans/u-01-code-generation-plan.md#race-and-session) for US-06, US-07, US-11, US-13 and US-14. The estimate is 18 ordered steps and 32 affected project files, 23 new and 9 modified, with workflow records and generated build output counted separately. Steps 1–5 establish the baseline, contracts, properties and deterministic engine. Steps 6–9 connect the controlled Commentary boundary and Session. Steps 10–14 connect the creator, three-lane race, results, replay and restart and check browser journeys. Steps 15–18 cover offline balance, local build, demo-laptop observation, documentation and code review. The shared interface details remain pending. The test-only CI definition is proposed locally. No remote run is authorized.
+
+**Verification**: Checked Markdown rendering, local links and anchors, the original plan and audit prefixes, prior design contents, target file existence, continuous step numbers, coverage of all five stories and the empty answer. The working-tree changes are confined to workflow documents and the existing untracked image. `git diff --check` passed. No Race and Session application code, tests or CI files were generated. No simulation, browser journey, build, performance measurement or paid call was run in this planning step.
+
+**PBT Compliance**: The [planning matrix](construction/plans/u-01-code-generation-plan.md#pbt-compliance) covers PBT-01 through PBT-10 under Partial enforcement. PBT-02, PBT-03, PBT-07, PBT-08 and PBT-09 are compliant for planning. PBT-01, PBT-04, PBT-05, PBT-06 and PBT-10 are advisory and covered. No blocking planning finding. Execution and CI evidence remain open.
+
+**Context**: Construction, U-01 Code Generation Part 1, Steps 1–6. Step 7 awaits an explicit response to the [approval question](construction/plans/u-01-race-session-code-generation-questions.md). No approval, implementation, external action or whole-unit Build and Test is implied.
+
+**Approval prompt**:
+
+How should Race and Session proceed after review of the complete U-01 area plan and its generation sequence?
+
+A) Request Changes. Describe the changes below. Revise the plan and present it again before implementation.
+
+B) Approve the entire Race and Session plan and all 18 steps in order as my individual decision. Proceed to Code Generation Part 2 and the listed module verification.
+
+X) Other (please describe after [Answer]: tag below)
+
+Use the blank answer field in the review file. Only explicit approval of the complete plan and sequence permits implementation.
+
+---
+
+## Race and Session individual code generation plan approval
+
+**Timestamp**: 2026-12-15T06:10:36Z
+
+**User Input**:
+
+```text
+[Answer]\: B\
+\
+I explicitly approve the entire Race and Session Code\
+Generation Plan, including all 32 affected files, all\
+18 implementation steps in the proposed order, and\
+the complete module verification procedures.\
+\
+This is my individual approval.\
+\
+Proceed immediately to Code Generation Part 2.\
+\
+Execute all 18 approved steps sequentially and\
+autonomously in accordance with the AI-DLC workflow.\
+Do not pause for confirmation between approved steps\
+unless a material scope change, unresolved decision,\
+or mandatory approval gate requires my involvement.\
+\
+Prioritize a polished, visually engaging, stable and\
+fully playable race experience.\
+\
+Maintain all approved requirements, testing targets,\
+documentation, audit records and progress checkboxes.\
+\
+Resolve implementation issues and test failures within\
+the approved scope. Perform actual browser verification\
+and complete the planned balance simulations.\
+\
+Use mock services only. Do not make paid API calls,\
+commit, push, create pull requests or deploy.\
+\
+Continue until the approved implementation and module\
+verification are complete, then present the working\
+game, actual test results, remaining limitations and\
+the formal code review request.\
+\
+Communicate progress concisely in Chinese.
+```
+
+**AI Response**: Recorded the requester's individual approval B for the [entire plan](construction/plans/u-01-code-generation-plan.md#race-and-session), including all 32 project paths, all 18 ordered steps and module verification. Proceed with Part 2 in sequence using mock services only. Maintain the plan, state and audit and stop at code review.
+
+**Context**: U-01 Race and Session, Part 1 Steps 8–9. No team or Commentary sign-off, paid use, publication, commit or deployment authorized.
+
+---
+
+## Race and Session implementation step 1 · Establish the baseline and project structure
+
+**Timestamp**: 2026-12-15T06:14:15Z
+
+**User Input**: [Approved plan and execution request](#race-and-session-individual-code-generation-plan-approval)
+
+**AI Response**: Checked c9283fc, lockfile and paths. npm ci installed 122 packages with Node 26.0.0 and npm 11.12.1. Type checking, build and 52 Vitest tests passed. After the sandbox denied port 5174 a loopback Chrome rerun executed 16 Pet journeys. 11 passed and 5 failed (progress navigation, pending example, both request errors, Undo pixels). Keep these as the pre-change baseline.
+
+**Context**: U-01 Race and Session, [Part 2](construction/plans/u-01-code-generation-plan.md#execution-sequence). Module work only.
+
+---
+
+## Race and Session implementation step 2 · Define browser contracts and roster
+
+**Timestamp**: 2026-12-15T06:15:30Z
+
+**User Input**: [Approved plan and execution request](#race-and-session-individual-code-generation-plan-approval)
+
+**AI Response**: Defined the Engine and browser ports, validated roster, preserved original sprites separately and projected the brief, updates and record by field. Shared types and production adapters are unchanged.
+
+**Context**: U-01 Race and Session, [Part 2](construction/plans/u-01-code-generation-plan.md#execution-sequence). Module work only.
+
+---
+
+## Race and Session implementation step 3 · Set up repeatable tests
+
+**Timestamp**: 2026-12-15T06:15:53Z
+
+**User Input**: [Approved plan and execution request](#race-and-session-individual-code-generation-plan-approval)
+
+**AI Response**: Created structured generators and deferred fixtures, loaded fast-check setup and added the read-only PR workflow definition. Local type checking succeeded and the fixed-seed Vitest run passed 52 tests. No CI job was triggered.
+
+**Context**: U-01 Race and Session, [Part 2](construction/plans/u-01-code-generation-plan.md#execution-sequence). Module work only.
+
+---
+
+## Race and Session implementation step 4 · Generate deterministic business logic
+
+**Timestamp**: 2026-12-15T06:16:43Z
+
+**User Input**: [Approved plan and execution request](#race-and-session-individual-code-generation-plan-approval)
+
+**AI Response**: Implemented seeded pace, independent tie ordering and a fixed-step engine with ordered deltas, sequential effects, timed cheer acceptance and frozen terminal results. Type checking passed. Values remain provisional.
+
+**Context**: U-01 Race and Session, [Part 2](construction/plans/u-01-code-generation-plan.md#execution-sequence). Module work only.
+
+---
+
+## Race and Session implementation step 5 · Test and summarize business logic
+
+**Timestamp**: 2026-12-15T06:17:36Z
+
+**User Input**: [Approved plan and execution request](#race-and-session-individual-code-generation-plan-approval)
+
+**AI Response**: Type checking and 14 focused Engine and roster tests passed with FC_SEED=594022. The separate fixed-speed check also showed three exact ties and no accepted press at crossing after rerunning tsx with local pipe access.
+
+**Context**: U-01 Race and Session, [Part 2](construction/plans/u-01-code-generation-plan.md#execution-sequence). Module work only.
+
+---
+
+## Race and Session implementation step 6 · Implement the mock API boundary
+
+**Timestamp**: 2026-12-15T06:18:11Z
+
+**User Input**: [Approved plan and execution request](#race-and-session-individual-code-generation-plan-approval)
+
+**AI Response**: Implemented only a controllable mock with a cancellable simulated playback slot, prepared and event-driven lines, current-leader guards, terminal retirement and delayed recap. Type checking passed. No route, provider or real Speech change.
+
+**Context**: U-01 Race and Session, [Part 2](construction/plans/u-01-code-generation-plan.md#execution-sequence). Module work only.
+
+---
+
+## Race and Session implementation step 7 · Test and summarize the API boundary
+
+**Timestamp**: 2026-12-15T06:18:36Z
+
+**User Input**: [Approved plan and execution request](#race-and-session-individual-code-generation-plan-approval)
+
+**AI Response**: Three focused contract tests and type checking passed. Checked the 19 synthetic events, stale lead and recap work, routine deduplication, simulated mute, unavailable voice, nested private fields and JSON equivalence. Session will verify exactly one recap.
+
+**Context**: U-01 Race and Session, [Part 2](construction/plans/u-01-code-generation-plan.md#execution-sequence). Module work only.
+
+---
+
+## Race and Session implementation step 8 · Connect Session and in-memory ownership
+
+**Timestamp**: 2026-12-15T06:19:18Z
+
+**User Input**: [Approved plan and execution request](#race-and-session-individual-code-generation-plan-approval)
+
+**AI Response**: Connected Pet, Engine and mock operations via SessionPort with editor identity, attempt cancellation, elapsed deadlines, replay, retirement and fresh-session handoff. Type checking passed.
+
+**Context**: U-01 Race and Session, [Part 2](construction/plans/u-01-code-generation-plan.md#execution-sequence). Module work only.
+
+---
+
+## Race and Session implementation step 9 · Verify state and summarize storage
+
+**Timestamp**: 2026-12-15T06:20:20Z
+
+**User Input**: [Approved plan and execution request](#race-and-session-individual-code-generation-plan-approval)
+
+**AI Response**: Eight focused Session checks passed with seed 594022 and type checking passed. Covered prepared and drawn rounds, edit eligibility, stale starts, one recap, hidden time, delayed highlights, failures, real-time deadlines, replay and generated model sequences.
+
+**Context**: U-01 Race and Session, [Part 2](construction/plans/u-01-code-generation-plan.md#execution-sequence). Module work only.
+
+---
+
+## Race and Session implementation step 10 · Adapt the editor and navigation
+
+**Timestamp**: 2026-12-15T06:21:23Z
+
+**User Input**: [Approved plan and execution request](#race-and-session-individual-code-generation-plan-approval)
+
+**AI Response**: Adapted the creation view to SessionPort and added application navigation, release of capture and inactive input guards. The interim type check reported only the old main.ts service argument. The approved Step 12 mount replaces that caller.
+
+**Context**: U-01 Race and Session, [Part 2](construction/plans/u-01-code-generation-plan.md#execution-sequence). Module work only.
+
+---
+
+## Race and Session implementation step 11 · Draw a readable race
+
+**Timestamp**: 2026-12-15T06:22:43Z
+
+**User Input**: [Approved plan and execution request](#race-and-session-individual-code-generation-plan-approval)
+
+**AI Response**: Added the bounded pack camera, stable reduced-motion overview, art decoder and Canvas park with fences, pennants, three lanes, landmarks, motion-specific poses, cheer ring and chase streaks. The remaining caller mismatch is assigned to Step 12.
+
+**Context**: U-01 Race and Session, [Part 2](construction/plans/u-01-code-generation-plan.md#execution-sequence). Module work only.
+
+---
+
+## Race and Session implementation step 12 · Wire the playable journey
+
+**Timestamp**: 2026-12-15T06:24:27Z
+
+**User Input**: [Approved plan and execution request](#race-and-session-individual-code-generation-plan-approval)
+
+**AI Response**: Replaced the temporary mount, rendered the race and Results, and connected history, controls, status, replay and restart. Type checking passed. A real Chrome smoke with a controlled clock ran Biscuit to Results, showed three places before recap and entered replay countdown. A transition obscured the first Ready screenshot. Removed that Ready animation for the next checks.
+
+**Context**: U-01 Race and Session, [Part 2](construction/plans/u-01-code-generation-plan.md#execution-sequence). Module work only.
+
+---
+
+## Race and Session implementation step 13 · Test and summarize the frontend
+
+**Timestamp**: 2026-12-15T06:25:00Z
+
+**User Input**: [Approved plan and execution request](#race-and-session-individual-code-generation-plan-approval)
+
+**AI Response**: Eight Canvas, geometry and drawing-pad tests passed, including suspension, stale listeners, Undo and disposal. Type checking passed.
+
+**Context**: U-01 Race and Session, [Part 2](construction/plans/u-01-code-generation-plan.md#execution-sequence). Module work only.
+
+---
+
+## Race and Session implementation step 14 · Exercise integrated Chrome journeys
+
+**Timestamp**: 2026-12-15T06:28:02Z
+
+**User Input**: [Approved plan and execution request](#race-and-session-individual-code-generation-plan-approval)
+
+**AI Response**: Chrome passed 28 of 28 local mock journeys in 45.5 s with two workers, after 16/16 Pet and 10/10 initial race checks separately. Stabilized navigation, exact mock-module selection and pre-draw coordinates. Added delayed sprite and hidden recap checks, retained current recap without stale playback and cleared obsolete creation alerts. Covered drawn and prepared play, five two-finish cycles, simulated visibility events, Back/Forward and five required failures. The browser clock was controlled for long paths. No real audio, laptop performance or provider result is inferred.
+
+**Context**: U-01 Race and Session, [Part 2](construction/plans/u-01-code-generation-plan.md#execution-sequence). Module work only.
+
+---
+
+## Race and Session implementation step 15 · Run the offline balance assessment
+
+**Timestamp**: 2026-12-15T06:29:47Z
+
+**User Input**: [Approved plan and execution request](#race-and-session-individual-code-generation-plan-approval)
+
+**AI Response**: After type checking and three passing aggregate tests, ran seeds 1–100 and expanded to 1–500. Initial improvement 232/1,100 groups and timing 8/1,100. Follow-up improvement 1,229/5,500 and timing 53/5,500. The provisional timing trigger and large habit differences merit review. All primary durations fell in range. Results and controls are in the area summary. No tuning applied.
+
+**Context**: U-01 Race and Session, [Part 2](construction/plans/u-01-code-generation-plan.md#execution-sequence). Module work only.
+
+---
+
+## Race and Session implementation step 16 · Verify the module and local build
+
+**Timestamp**: 2026-12-15T06:30:46Z
+
+**User Input**: [Approved plan and execution request](#race-and-session-individual-code-generation-plan-approval)
+
+**AI Response**: Type check, 86 Vitest tests, build and git diff --check passed. npm run test:e2e passed 28/28 in 33.8 seconds. Confirmed mock provider on 127.0.0.1:8787 and played the built bundle through replay in Chrome. Repeated type checking, tests and build with cached Node 24.21.0, same assets.
+
+**Context**: U-01 Race and Session, [Part 2](construction/plans/u-01-code-generation-plan.md#execution-sequence). Module work only.
+
+---
+
+## Race and Session initial foreground profile
+
+**Timestamp**: 2026-12-15T06:33:48Z
+
+**User Input**: [Approved verification procedure](#race-and-session-individual-code-generation-plan-approval)
+
+**AI Response**: Ran three foreground races in Chrome at 1280 × 720 using the local mock build. P95/max intervals in ms were 17.7/333.2, 17.6/17.8 and 17.6/34.3. The first run exceeded the maximum. All three traces reached their 450-frame screenshot limit before Results. The queued trial's observer picked up the prior press mark on replay. Its reported 31,934.8 ms is invalid as a response measurement. Cleared marks on every new race and bounded the cache of reusable scenery contours. Type checking, 86 Vitest tests and build passed after this change. Repeat with capture windows around the relevant transitions. No cause assigned to the first long gap without evidence.
+
+**Context**: Step 17, local MacBook Air M4. This is separate from the earlier controlled-clock journeys. The actual presentation device and projection configuration are unconfirmed.
+
+---
+
+## Race and Session implementation step 17 · Verify demo playability
+
+**Timestamp**: 2026-12-15T07:02:15Z
+
+**User Input**: [Approved plan and execution request](#race-and-session-individual-code-generation-plan-approval)
+
+**AI Response**: Inspected full play and recovery at both target sizes and the local 1280 × 650 window, with reduced motion and muted, covered captions. Repeated timed rounds delivered about 60 fps, maxima 17.8/17.8/33.2 ms and visible sent/queued acknowledgment at 13.6/52.6 ms. The first profile contained a 333.2 ms outlier. Results paint and second-frame measurements are proxies. Additional screencasts stopped on the track, returned no matching timestamp or timed out. Exact first visible ranking latency and the presentation setup remain unverified. Story generation is complete, with these verification limitations.
+
+**Context**: U-01 Race and Session, [Part 2](construction/plans/u-01-code-generation-plan.md#execution-sequence). Module work only.
+
+---
+
+## Race and Session implementation step 18 · Document and review the delivered area
+
+**Timestamp**: 2026-12-15T07:04:08Z
+
+**User Input**: [Approved plan and execution request](#race-and-session-individual-code-generation-plan-approval)
+
+**AI Response**: Updated README and DEVELOPMENT, reviewed the approved file list and verification, recorded the supplemental controlled-clock ranking captures of 65/29/34 ms and the final 28/28 Chrome run in 34.4 seconds. Validation caught a forward reference before a combined write. Validated and created the review file first, then updated state without simplifying the content. The browser-only mock remains on 127.0.0.1:5173. Stopped the temporary production-mode smoke server. No stage approval inferred.
+
+**Context**: U-01 Race and Session, [Part 2](construction/plans/u-01-code-generation-plan.md#execution-sequence). Module work only.
+
+---
+
+## Race and Session generated code review request
+
+**Timestamp**: 2026-12-15T07:04:41Z
+
+**User Input**: [Complete individual authorization for Part 2](#race-and-session-individual-code-generation-plan-approval).
+
+**AI Response**: Code Generation Complete - U-01 Race and Session. Reviewed 18 steps, five stories and the exact 23 new and nine modified project paths against the [plan](construction/plans/u-01-code-generation-plan.md#race-and-session). Validated Markdown and links, original history, approved designs, preserved untracked artwork, unchanged HEAD, empty index and git diff --check. See [module results](construction/u-01/code/race-session-summary.md) for 86 passing Vitest checks, 28 passing Playwright journeys, mock-only build and browser evidence, both balance samples and limitations. Timing and lineup differences warrant review. The long gap did not recur. The supplemental screenshots bound a controlled transition only. No paid use, commit, push or publication.
+
+**PBT Compliance**: PBT-02 through PBT-08 and PBT-10 comply at generation. PBT-01 and PBT-09 are N/A at generation. Partial enforcement remains active. Remote CI execution remains unverified. No blocking extension finding.
+
+**Approval prompt**: Review the [generated code and module verification](construction/plans/u-01-race-session-code-review-questions.md). Application Code is in the repository root under src and tests. Documentation is under aidlc-docs/construction/u-01/code/.
+
+How should the Race and Session portion of U-01 proceed after reviewing the generated code, measured results and limitations?
+
+A) Request Changes. Identify the code, experience or verification changes requested before another review.
+
+B) Continue to Next Stage. Approve this area's generated code and module verification with the recorded limitations. Keep whole-unit Build and Test pending until the other U-01 areas are ready.
+
+X) Other (please describe after [Answer]: tag below)
+
+**Context**: Code Generation Steps 14–15. Await explicit review. Record individual versus team scope. The whole-unit Build and Test stage waits for all U-01 areas.
+
+---
+
+## Race and Session individual code review request for changes
+
+**Timestamp**: 2026-12-15T07:15:27Z
+
+**User Input**:
+
+```text
+[Answer]: A
+
+This is my individual review decision.
+
+Please make one targeted correction before final approval.
+
+An independent review identified an event-order determinism issue in RaceEngine when Cheer is submitted exactly at a habit-start boundary.
+
+Reproduction:
+- Use setup(1, ['snack-stop', 'chase-burst']).
+- Compare advanceTo(9220, [cheer(9220)]) with
+  advanceTo(9220) followed by advanceTo(9220, [cheer(9220)]).
+
+The two executions currently produce different event sequences and Mock Commentary captions despite identical race results.
+
+Please resolve this consistently with the approved NFR-01 and business rules, add a regression test, and rerun the relevant verification.
+
+Keep the existing gameplay parameters unchanged. Retain the balance findings and remaining verification limitations as documented follow-up items.
+
+Follow the existing AI-DLC correction and review process. Avoid reopening unrelated design decisions.
+
+Return for final module approval once the correction is verified. Do not commit, push, create a PR, or call paid APIs.
+```
+
+**AI Response**: Recorded individual A at [Question 1](construction/plans/u-01-race-session-code-review-questions.md#question-1). Reproduce both schedules, correct same-time event ordering under NFR-01 and clock rule 3, test published deltas and mock captions and return for explicit review. Keep tuning and existing limitations unchanged. Partial PBT applies. Skip disabled Security and Resiliency Baseline extensions per state.
+
+**Context**: U-01 Code Generation Part 2, Step 15 correction in the existing scope. No approval inferred.
+
+---
+
+## Race and Session boundary reproduction
+
+**Timestamp**: 2026-12-15T07:17:29Z
+
+**User Input** (verbatim transport formatting of the preceding individual decision, one request):
+
+```text
+[Answer]\: A\
+\
+This is my individual review decision.\
+\
+Please make one targeted correction before final approval.\
+\
+An independent review identified an event-order determinism issue in RaceEngine when Cheer is submitted exactly at a habit-start boundary.\
+\
+Reproduction:\
+\- Use setup(1, ['snack-stop', 'chase-burst']).\
+\- Compare advanceTo(9220, [cheer(9220)]) with\
+  advanceTo(9220) followed by advanceTo(9220, [cheer(9220)]).\
+\
+The two executions currently produce different event sequences and Mock Commentary captions despite identical race results.\
+\
+Please resolve this consistently with the approved NFR-01 and business rules, add a regression test, and rerun the relevant verification.\
+\
+Keep the existing gameplay parameters unchanged. Retain the balance findings and remaining verification limitations as documented follow-up items.\
+\
+Follow the existing AI-DLC correction and review process. Avoid reopening unrelated design decisions.\
+\
+Return for final module approval once the correction is verified. Do not commit, push, create a PR, or call paid APIs.
+```
+
+**AI Response**: Loaded state, plans, source, prior decisions and NFR-01. No clarification or new design needed. Confirmed the 9,220 ms comparison with mock observation. In the split call the first event was a snack start instead of queued acceptance. The last routine caption, snapshot reference and later event links differed despite equal rankings. Node's built-in type stripping did not support transform mode. Used Vite's TypeScript parser before editing, without reducing coverage. Before the engine fix the focused run passed 24 and failed both new tests. fast-check seed 594022, path 0:0:1:1:1:1, shrank to engine seed 0, all named Pip, only p with snack-stop, unqueued player press at 8,760 ms. The first split event was the rival start before acceptance.
+
+**Context**: Code Generation Part 2, Step 15 review correction. [Scope and checks](construction/plans/u-01-code-generation-plan.md#code-review-correction). Synthetic fixtures and mock only.
+
+---
+
+## Race and Session corrected code review request
+
+**Timestamp**: 2026-12-15T07:21:12Z
+
+**User Input**: [Individual A with complete original formatting](#race-and-session-boundary-reproduction). No final approval given.
+
+**AI Response**: Code Generation Complete - U-01 Race and Session. Updated N03, N14 and N15 in the [approved plan](construction/plans/u-01-code-generation-plan.md#code-review-correction). The 8,760 ms example failed independently before the fix. Prioritize acceptance before effect starts across all racers without changing movement times or rewriting prior deltas. The 9,220 ms probe now matches on both schedules, including the snack caption, snapshot links and complete record. Focused checks passed 27/27, the shrunk property path passed and eight adjacent-time comparisons matched. Type checking, fixed-seed Vitest 89/89 and build passed on Node 26.0.0.
+
+**Verification**: Chrome first passed 26/28. Two pre-simulation failures passed isolated checks (late recap 5/5 and wings 3/3) and the unchanged full suite passed 28/28 in 30.2 s. Cause unconfirmed. A first ad hoc report comparison selected an empty paragraph instead of the Markdown table. Selecting the actual table by its heading verified every habit row and totals for both sample sizes. No parameter changes. [Module evidence and open limitations](construction/u-01/code/race-session-summary.md#cheer-at-a-habit-boundary). Validated Markdown, links, scope, checkboxes, historical hashes, unchanged designs, branch, HEAD, index, prior artwork and git diff --check. Local mocks only. No commit, push, PR, paid use or deployment.
+
+**PBT Compliance**: Partial. PBT-02 through PBT-08 and PBT-10 compliant for generation. PBT-01 and PBT-09 N/A as they apply to prior design and framework decisions. No blocking finding. Remote CI unverified.
+
+**Approval prompt**: Review [the corrected code](construction/plans/u-01-race-session-code-review-questions.md#question-2), application code under src and tests and documentation under aidlc-docs/construction/u-01/code/.
+
+After reviewing the [boundary correction and verification](construction/u-01/code/race-session-summary.md#cheer-at-a-habit-boundary), how should the Race and Session portion of U-01 proceed?
+
+A) Request Changes. Identify what still needs correction before review.
+
+B) Continue to Next Stage. Approve the corrected Race and Session code and module verification with the documented limitations. Keep whole-unit Build and Test pending until all U-01 areas are ready.
+
+X) Other (please describe after [Answer]: tag below)
+
+**Context**: U-01 Code Generation Part 2, Steps 14–15. Await explicit area review. Keep individual and team approval distinct and whole-unit Build and Test pending.
+
+---
+
+## Race and Session individual code review approval
+
+**Timestamp**: 2026-12-15T07:25:03Z
+
+**User Input**:
+
+```text
+Question 2\
+\
+[Answer]\: B\
+\
+This is my individual approval.\
+\
+I approve the corrected Race and Session implementation and module verification with the documented limitations.\
+\
+The event-order determinism issue has been resolved satisfactorily.\
+\
+Keep the current gameplay parameters unchanged and retain the balance findings, performance verification limitations, and Commentary coordination items for follow-up.\
+\
+Please complete the remaining AI-DLC module approval documentation and update the project state and audit log accordingly.\
+\
+Keep whole-unit Build and Test pending until all U-01 areas are ready.\
+\
+Do not commit, push, create a PR, deploy, or call paid APIs yet.
+```
+
+**AI Response**: Accepted [Question 2, answer B](construction/plans/u-01-race-session-code-review-questions.md#question-2) as individual approval of the corrected Race and Session implementation and module verification with the stated limitations. This resolves the [Question 1 correction request](#race-and-session-individual-code-review-request-for-changes) for NFR-01. Close Code Generation for this area only in the [plan](construction/plans/u-01-code-generation-plan.md#code-review-correction), [summary](construction/u-01/code/race-session-summary.md#cheer-at-a-habit-boundary) and [shared state](aidlc-state.md#race-and-session-within-u-01). No team approval inferred.
+
+**Context**: Construction, U-01 Code Generation Part 2, Step 16. Preserve current gameplay values and [balance findings](construction/u-01/code/race-session-summary.md#interpretation), [performance and demo limitations](construction/u-01/code/race-session-summary.md#demo-playability), browser follow-up, remote CI gap and [Commentary coordination](construction/u-01/functional-design/domain-entities.md#items-for-commentary-confirmation). Retain Partial PBT and skip the disabled Security and Resiliency Baselines. Whole-unit Build and Test remains pending until all U-01 areas are ready. Documentation only. No new test results, Git delivery, deployment or paid calls.
+
+---
+
+## Race and Session pull request authorization
+
+**Timestamp**: 2026-12-15T07:29:06Z
+
+**User Input**:
+
+```text
+I now authorize you to commit, push, and create a GitHub pull request for the approved Race and Session implementation.\
+\
+Please follow the existing AI-DLC workflow and repository conventions.\
+\
+1\. Fetch the latest remote state and check for conflicts.\
+2\. Review all changed and untracked files before staging.\
+3\. Include the approved Race and Session implementation, tests, CI configuration, and relevant AI-DLC documentation.\
+4\. Exclude unrelated pre-existing untracked images, local artifacts, credentials, and environment files. Preserve them locally.\
+5\. Run final pre-commit checks.\
+6\. Commit and push feature/race-session to origin.\
+7\. Create a non-draft PR targeting main.\
+\
+PR title:\
+Implement Race and Session gameplay for Draw & Dash\
+\
+Include a concise English PR description covering:\
+\- Implemented features and user stories\
+\- AI-DLC completion and individual approval\
+\- Verification results\
+\- Known limitations and balance findings\
+\- Mock Commentary and integration handoff\
+\- Instructions for reviewers to run and test the game locally\
+\
+Preserve the distinction between individual approval and team review. Keep whole-unit Build and Test pending.\
+\
+Do not merge the PR, deploy, or call paid APIs.\
+\
+Return the PR link and CI status when complete.
+```
+
+**AI Response**: Prepare the approved Race and Session changes on feature/race-session for a non-draft pull request to main. Check the remote, review the file list, verify the mock build and tests, and limit staging to approved files and their AI-DLC records. Keep unrelated files local.
+
+**Context**: Delivery for the [individually approved module](#race-and-session-individual-code-review-approval). This later instruction authorizes commit, push and pull request only. Team review and whole-unit Build and Test remain pending. No merge, deployment or paid use.
+
+---
+
+## Race and Session pre-commit verification
+
+**Timestamp**: 2026-12-15T07:30:55Z
+
+**User Input**: [Pull request authorization](#race-and-session-pull-request-authorization).
+
+**AI Response**: Fetched origin. HEAD and origin/main were both c9283fc with no unmerged entries, no remote feature/race-session branch and no open PR found. Reviewed all 54 changed and untracked paths. The 32 approved project files matched the reviewed implementation, including the read-only pull_request quality workflow. The other 21 intended paths are AI-DLC records. Exclude the pre-existing untracked PNG and keep local environment files, build output, dependencies and browser artifacts out of the index. No credentials identified in the proposed additions.
+
+**Verification**: Created a separate local test copy using the reviewed sources, tests, fixture, configuration and lockfile. With Node 24.21.0 and npm 11.12.1, offline npm ci, type checking, fixed-seed Vitest (594022, 89/89 across 14 files), the production build and Chrome Playwright (28/28 in 37.9 s) passed. The CI workflow covers type checking and Vitest. Browser tests and build were local. No paid calls.
+
+**Context**: Delivery checks for Race and Session only. Partial PBT retained. Disabled Resiliency and Security Baselines remain skipped. Team review and whole-unit Build and Test remain open.
+
+---
+
+## Race and Session pull request opened
+
+**Timestamp**: 2026-12-15T07:33:01Z
+
+**User Input**: [Authorization and requested PR contents](#race-and-session-pull-request-authorization).
+
+**AI Response**: Verified the staged file list, contents and whitespace, committed [9af45ad](https://github.com/WangHaoran19199/Group22-CourseProject-INFO5940-FA26/commit/9af45ad88be3a3569ac9057aaebc57cb9f56436f) and pushed feature/race-session to origin. The GitHub integration returned HTTP 403 on PR creation. Confirmed the local GitHub CLI account ClaireM7 and no existing PR for this branch, then opened [PR #4](https://github.com/WangHaoran19199/Group22-CourseProject-INFO5940-FA26/pull/4) as a non-draft against main with the requested title, English review notes, verification evidence, limitations, mock handoff and local commands. GitHub reported OPEN, MERGEABLE, 53 changed paths and base c9283fc. The untracked image remains local.
+
+**Verification**: GitHub Actions [quality](https://github.com/WangHaoran19199/Group22-CourseProject-INFO5940-FA26/actions/runs/49488898281) succeeded on 9af45ad with Node 24 setup, npm ci, type checking and Vitest. Local Chrome and build evidence is recorded [separately](#race-and-session-pre-commit-verification). The [PR checks](https://github.com/WangHaoran19199/Group22-CourseProject-INFO5940-FA26/pull/4/checks) track subsequent revisions, including the documentation update recording this delivery.
+
+**Context**: Individual approval remains distinct from pending team review. No merge, deployment, paid calls or whole-unit Build and Test.
+
+---
