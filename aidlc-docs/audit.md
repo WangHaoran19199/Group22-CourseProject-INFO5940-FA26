@@ -2575,3 +2575,27 @@ The [implementation plan](construction/plans/u-01-code-generation-plan.md#commen
 Ken relayed team approval for all eleven implementation and simulated verification steps.
 
 ---
+
+## Commentary · steps 1–5
+
+**Timestamp**: 2026-12-15T16:23:12+00:00
+
+Steps 1–5 covered race evidence and a stateless API. Local HTTP and generated event checks passed.
+
+---
+
+## Commentary · steps 6–9
+
+**Timestamp**: 2026-12-15T16:24:11+00:00
+
+Steps 6–9 connected the controller, voice and UI. Scheduler tests covered timing, reversal, replay and cancellation.
+
+---
+
+## Commentary · steps 10–11 and code review request
+
+**Timestamp**: 2026-12-15T16:27:53+00:00
+
+Steps 10–11 included 108 passing tests, type checking, a production build, simulated HTTP requests and a Chrome walkthrough. Automated browser launch failed. See [remaining checks](construction/u-01/code/commentary-summary.md#open-checks).
+
+---

@@ -17,7 +17,8 @@ export type CommentaryView = {
   raceId: string | null;
   captions: Caption[];
   sound: boolean;
-  voice: 'unavailable'|'simulated'|'playing';
+  mode?: 'live'|'mock';
+  voice: 'ready'|'unavailable'|'simulated'|'playing';
   error: OperationError | null;
 };
 export interface Commentary {
@@ -28,7 +29,7 @@ export interface Commentary {
   clearRace(): void;
   read(): CommentaryView;
   subscribe(listener: () => void): () => void;
-  // Local mock visibility control, pending agreement with the Commentary lead.
+  // Suppress missed calls during background catch-up.
   hidden(value: boolean): void;
 }
 export type EditorAction =

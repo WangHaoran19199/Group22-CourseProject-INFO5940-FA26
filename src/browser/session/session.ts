@@ -169,6 +169,7 @@ export class Session implements SessionPort {
   private problem(error: OperationError) {
     this.clearTimers();
     this.round?.abort();
+    this.deps.commentary.clearRace();
     this.deps.commentary.hidden(true);
     this.publish({ error, waiting:undefined, longWait:false });
   }

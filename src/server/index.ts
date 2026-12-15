@@ -1,3 +1,4 @@
+import { liveProvider, mockProvider } from './commentary/provider';
 // Loopback Express server. Development: `npm run dev:server` (Vite proxies
 // /api here). Demo: `npm run build && npm start` serves dist/ and the API.
 
@@ -22,6 +23,7 @@ const petProvider: PetProvider = wantMock ? new MockPetProvider() : new OpenAIPe
 
 const app = createApp({
   petProvider,
+  commentaryProvider: wantMock ? mockProvider : liveProvider(key!,process.env.COMMENTARY_MODEL?.trim() || undefined),
   staticDir: process.env.NODE_ENV === 'production' ? resolve('dist') : undefined,
 });
 

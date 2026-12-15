@@ -137,7 +137,7 @@ export class RaceView {
       this.status.append(h('span',{text:operation+' failed. '+s.error.message}));
       if(!finished) this.status.append(button('restart','Restart',()=>this.session.dispatch({kind:'restart'})));
     } else if(!s.error && this.status.firstChild) this.status.replaceChildren();
-    const line=s.commentary.captions[0];
+    const line=s.commentary.captions.find(c=>c.raceId===s.roster?.setup.raceId);
     const waiting=s.waiting==='recap'?'Preparing recap…':'Preparing opening…';
     text(this.caption,(s.commentary.voice==='unavailable'?'Voice unavailable · ':'')+
       (s.error?'':s.waiting?waiting+(s.longWait?' Still waiting…':''):line?.text??'Follow the action on the track!'));

@@ -29,11 +29,11 @@ We meet in person once a week and use instant messaging apps to coordinate betwe
 
 1. Install Node.js 24 LTS and run `npm ci` from the repository root.
 2. Run `npm run dev:mock` and open [the mock site](http://127.0.0.1:5173). This mode uses local samples for Pet, mock captions and simulated audio. No API key is needed.
-3. To run the local server, copy `.env.example` to `.env`. Leave `PET_PROVIDER=mock` for local testing. For live pet creation, create a key in the [OpenAI API dashboard](https://platform.openai.com/api-keys), put it in `OPENAI_API_KEY` in `.env`, and remove `PET_PROVIDER=mock`. Keep `.env` private. Run `npm run build`, then `npm start`, and open [the local demo](http://127.0.0.1:8787).
+3. To run the local server, copy `.env.example` to `.env`. Leave `PET_PROVIDER=mock` for local testing. For live pet creation and commentary, create a key in the [OpenAI API dashboard](https://platform.openai.com/api-keys), put it in `OPENAI_API_KEY` in `.env`, and remove `PET_PROVIDER=mock`. Keep `.env` private. Run `npm run build`, then `npm start`, and open [the local demo](http://127.0.0.1:8787).
 
 Select **Biscuit** or make a pet, confirm the card and press **Start Race**. Watch the middle lane. Try **Cheer** during the snack break with a click, Enter or Space. The button acknowledges the press immediately. If Biscuit chases first, the cheer waits for a free turn. The engine publishes all three places before the recap returns. **Race again** keeps the artwork and draws a new seed. **Back** restores Ready. **Restart** clears the session.
 
-The model and speech descriptions above describe the intended product. This Race and Session branch uses simulated Commentary and Speech even in the built app. Pet provider selection remains separate. Balance values are provisional. See the [module results and limitations](aidlc-docs/construction/u-01/code/race-session-summary.md).
+The built app uses browser speech with captions. Mute keeps the text visible. Without a usable voice, follow the captions. PET_PROVIDER=mock or a missing key selects simulated server choices. In live mode, the model selects compatible phrases and recap evidence. The browser inserts names and official positions. Each race allows one opening batch, up to two player lead changes after the first two seconds and one recap. Old highlights expire after three seconds or a lead reversal. See [checks and remaining demo work](aidlc-docs/construction/u-01/code/commentary-summary.md). Balance values are provisional. See the [module results and limitations](aidlc-docs/construction/u-01/code/race-session-summary.md).
 
 Run `npm test` for unit and property tests. With local Google Chrome installed, run `npm run test:e2e` for the browser journeys.
 
