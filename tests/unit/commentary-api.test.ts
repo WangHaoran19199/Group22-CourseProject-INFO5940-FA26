@@ -56,3 +56,15 @@ test('slow highlight expires without a retry',async()=>{
   })});
   expect((await post(data)).status).toBe(504);
 });
+
+test('recap accepts one or two past habits without mixing pass or live cues',async()=>{
+  const post=await open();
+  const recap=(...moments:string[])=>post({...data,op:'recap',rival:-1,cues:['win','unused',...moments]});
+  expect(await (await recap('pastScratch')).json()).toEqual({picks:[0,0,0],moment:2,mode:'mock'});
+  expect((await recap('pastNap','pastChase')).status).toBe(200);
+  for(const invalid of [['pastSnack','snackPass'],['pastNap','overtake'],['snack-stop'],
+    ['pastChase','pastChase'],['pastChase','pastSnack','pastScratch']]){
+    expect((await recap(...invalid)).status).toBe(400);
+  }
+  expect((await post({...data,op:'prepare',rival:-1,order:[],cues:['opening','pastNap']})).status).toBe(400);
+});

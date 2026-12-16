@@ -1,4 +1,4 @@
-import { phrases, type Cue, type Choice, type Request } from '../../shared/commentary';
+import { pastHabits, phrases, type Cue, type Choice, type Request } from '../../shared/commentary';
 import { cheerEvidence, type RaceBrief, type RaceEvent, type FinishRecord } from '../engine/types';
 
 export class Evidence {
@@ -28,29 +28,42 @@ export class Evidence {
   recap(record:FinishRecord) {
     const {events,ranking}=record;
     const snacks=new Map<string,number>();
-    const moments=new Map<'snackPass'|'overtake',{a:string;b:string;refs:number[]}>();
+    type Moment={a:string;b?:string;refs:number[]};
+    const passes=new Map<'snackPass'|'overtake',Moment>();
+    const habits=new Map<Cue,Moment>();
     for (const e of events) {
       if (e.raceId!==this.brief.raceId) throw Error('Wrong race');
-      if (e.kind==='habit-start' && e.habit==='snack-stop') snacks.set(e.racerId,e.seq);
+      if (e.kind==='habit-start') {
+        if(e.habit==='snack-stop') snacks.set(e.racerId,e.seq);
+        if(e.racerId===this.brief.playerId) habits.set(pastHabits[e.habit],{a:e.racerId,refs:[e.seq]});
+      }
       if (e.kind==='habit-end' && snacks.get(e.racerId)===e.startSeq) snacks.delete(e.racerId);
       if (e.kind!=='pass'||![e.racerId,e.passedId].includes(this.brief.playerId)) continue;
       const stop=snacks.get(e.passedId);
-      moments.set(stop?'snackPass':'overtake',{a:e.racerId,b:e.passedId,refs:stop?[stop,e.seq]:[e.seq]});
+      passes.set(stop?'snackPass':'overtake',{a:e.racerId,b:e.passedId,refs:stop?[stop,e.seq]:[e.seq]});
     }
-    const extra=[...moments.keys()].sort().reverse();
+    // Prefer a pass. Otherwise let the model choose a habit the player actually used.
+    const moments = passes.size ? [...passes.entries()] : [...habits.entries()];
+    const snack = moments.findIndex(([cue])=>cue==='snackPass');
+    if(snack>0) moments.reverse();
+    const extra=moments.map(([cue])=>cue);
     const evidence=cheerEvidence(events);
     const request=this.request('recap',['win',evidence,...extra],ranking.map(r=>r.id));
     return {request, compose:({picks,moment}:Choice)=>{
       const refs=events.filter(e=>['finish','cheer-accepted','boost-start','boost-end'].includes(e.kind)).map(e=>e.seq);
       const parts=[this.render(phrases.win[picks[0]!]!,ranking[0]!.id)];
       if (moment>=2) {
-        const key=extra[moment-2]!;
-        const fact=moments.get(key)!;
-        parts.push(this.render(phrases[key][picks[moment]!]!,fact.a,fact.b));
+        const [key,fact]=moments[moment-2]!;
+        const text=this.render(phrases[key][picks[moment]!]!,fact.a,fact.b);
+        if(passes.size) parts.push(text);
+        else {
+          const place=ranking.find(r=>r.id===this.brief.playerId)!.place;
+          parts.push(text+' and finished '+['first','second','third'][place-1]+'.');
+        }
         refs.push(...fact.refs);
       }
       parts.push(phrases[evidence][picks[1]!]!);
-      return {text:parts.join(' '),refs:refs.sort((a,b)=>a-b)};
+      return {text:parts.join(' '),parts,refs:refs.sort((a,b)=>a-b)};
     }};
   }
 }

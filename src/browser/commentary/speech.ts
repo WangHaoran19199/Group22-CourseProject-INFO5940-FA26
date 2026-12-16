@@ -1,6 +1,6 @@
 import type { Caption, CommentaryView } from '../session/ports';
 
-type Job={line:Caption;current:()=>boolean};
+type Job={line:Caption;current:()=>boolean;started:boolean};
 export type Playback=(text:string,started:()=>void,done:(failed?:boolean)=>void)=>()=>void;
 
 export const browserPlayback:Playback=(text,started,done)=>{
@@ -76,9 +76,17 @@ export class Speaker {
     this.pending=undefined;
     if(this.busy?.line.kind==='highlight') this.stop();
   }
-  play(line:Caption,current:()=>boolean){
+  // Retire only work the device has not begun. stop() also detaches late callbacks.
+  cancelStale(){
+    const job=this.busy;
+    if(!job || job.started || job.current()) return;
+    const next=this.pending;
+    this.stop();
+    if(next) this.play(next.line,next.current);
+  }
+  play(line:Caption,current:()=>boolean,parts:readonly string[]=[line.text]){
     if(!current()||this.unavailable()) return;
-    const job={line,current};
+    const job={line,current,started:false};
     if(this.busy){
       if(line.kind==='highlight') this.pending=job;
       return;
@@ -94,12 +102,27 @@ export class Speaker {
       this.changed();
       if(next && !failed) this.play(next.line,next.current);
     };
-    try{
-      const cancel=this.playback(line.text,()=>{
-        if(this.busy===job&&!current()) this.stop();
-      },done);
-      if(this.busy===job) this.cancel=cancel;
-      this.changed();
-    }catch{done(true);}
+    // Keep one busy job for the whole recap. Only a successful end can start
+    // the next sentence, so stopping the job also discards its unspoken tail.
+    let index=0;
+    const speak=(part:number)=>{
+      const active=()=>this.busy===job && index===part;
+      try{
+        const cancel=this.playback(parts[part]!,()=>{
+          if(!active()) return;
+          this.cancelStale();
+          if(active()) job.started=true;
+        },failed=>{
+          if(!active()) return;
+          if(failed || part+1===parts.length) return done(failed);
+          this.cancel=undefined;
+          speak(++index);
+        });
+        if(active()) this.cancel=cancel;
+        else if(!job.started && !current()) cancel();
+      }catch{if(active()) done(true);}
+    };
+    speak(index);
+    this.changed();
   }
 }

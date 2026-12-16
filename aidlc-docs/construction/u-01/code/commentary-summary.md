@@ -122,3 +122,51 @@ Local checks passed with Node 24 and FC_SEED=594022. All 114 tests in 18 suites,
 In a foreground Chrome check, four local voices returned end events in 4–7 ms without a start event. Two successive calls reached the updated adapter despite the first failure. The production build with mock model responses showed Voice unavailable, preserved captions and allowed Cheer, ranking and recap. Audible narration remains intermittent and needs a check on the demo laptop.
 
 Playwright interactions in the existing Chrome session exercised replay and caption bounds at 1280×720 and 1366×768. The full suite still requires a separate run. The pull request workflow now includes a Chrome job with mock responses, one worker and no retries. Local discovery found 16 pet creation, 12 race and session, and 2 commentary journeys. The workflow parsed locally. No hosted result exists yet.
+
+## PR 5 follow-up
+
+The [approved patch plan](../../plans/u-01-code-generation-plan.md#pr-5-commentary-follow-up) addresses the [four review findings](../../../audit.md#pr-5-review-findings) on top of 6837f10. The race engine, gameplay values, server route, model response schema and call budget are unchanged.
+
+| Story | Reproduction | Behavior after the change |
+| --- | --- | --- |
+| US-08, US-09, US-10 | Biscuit, seed 393. A pass interrupts the snack caption before Cheer at 9,190 ms. | The active effect supplies the snack reference even after a highlight. The caption keeps both facts. A previously delivered snack is not offered to speech twice. |
+| US-08, US-10 | Seed 1, Cheer at 4,990 ms. Acceptance and boost arrive together. | One combined call carries both event references. An idle speaker receives the same text as the caption. |
+| US-10 | Delay the seed 1 snack utterance from 9,240 ms until chase at 10,640 ms. | An obsolete unstarted job releases the speaker. Late callbacks cannot interrupt a newer line. A valid waiting highlight remains eligible. A routine already audible may finish. |
+| US-08 | Hold artwork after text arrives, fail decoding, time out or return to Ready. Hide and restore during countdown. | Session releases the prepared opening once both operations succeed. It remains readable during countdown without restarting the voice. Go clears the opening and cancels an unstarted request. |
+| US-12 | Seed 269, Biscuit, no Cheer or player pass. | The recap can select the logged snack or chase. The browser supplies the selected event reference and official place. Player passes still take priority. |
+
+The seed 269 mock recap reads “Hoot takes first! Biscuit paused for a snack and finished third. No cheer used.” The wording makes no claim about where Biscuit would have finished without the snack. If there is no player pass or recorded player habit, retain the winner and verified Cheer result. The API rejects recaps with mixed pass and habit evidence, duplicate cues, routine phrases or more than two candidate moments. Names stay in the browser.
+
+### Patch verification
+
+- Node 24.22.3, FC_SEED=594022, Vitest threads. All 132 tests in 18 suites passed, up from 114. Type checking, the production build and diff checks passed. [Reproduction commands](../../../../DEVELOPMENT.md#pr-5-commentary-regressions).
+- The original caption, late speech, early opening and missing habit cases failed before their respective fixes. The focused controller, speech, session and contract suites passed 43 checks. The evidence and HTTP suites passed 11 checks.
+- An additional in-memory run used Biscuit seeds 1–500, 100 ms updates, muted speech and immediate mock choices. Each seed ran once without Cheer and once each with Cheer at 9,500 and 29,500 ms. All 1,500 winners and Cheer outcomes matched the engine. Of those, 1,499 used a player pass and one used a habit. Zero, one and two highlight calls occurred in 21, 719 and 760 races respectively. No race exceeded four calls. Generated no-pass rounds separately exercised more habit combinations.
+- Partial PBT covers JSON round trips (02), evidence, ranking and call invariants (03), bounded race generators (07), shrinking and seed replay (08), and fast-check with Vitest (09). Other PBT rules are advisory under the team's configuration. Security and Resiliency extensions remain disabled.
+- The first Playwright attempt discovered 32 journeys but could not start Chrome (`spawn EPERM`). The local retry below resolved that verification gap. Hosted results on 6837f10 cover only that revision.
+
+### PR 5 verification retry
+
+On December 17, 2026 (UTC+8), the team’s [request for additional verification](../../plans/pr5-follow-up-code-review-questions.md) was addressed using the existing VS Code npm tasks on the local patch. The managed shell could not start. No changes to the application, tests or machine settings were needed.
+
+| Task | Local result |
+| --- | --- |
+| `npm run test:e2e` | 32/32 passed in Chrome with three workers in 27.1 seconds. Playwright started its own mock server. |
+| `npm test` | 132/132 passed in 18 files in 3.59 seconds with the default task settings. The fixed seed above belongs to the earlier run. |
+| `npm run build` | TypeScript checking and the Vite production build passed. |
+
+The tests at 1280×720 and 1366×768 covered restoring the opening after a visibility change, keeping the snack and queued Cheer together after a lead highlight (seed 393), and replaying to a third-place Biscuit finish with a habit recap and no Cheer (seed 269). Both sizes passed the caption visibility checks. Controlled clocks and simulated speech cannot establish real playback or presentation timing.
+
+Follow the [demo checks](../../../../DEVELOPMENT.md#pr-5-demo-checks) for audible output, visible timing, live access, latency, cost and later hosted verification. No paid requests were made. Acceptance for a local commit remains pending.
+
+### PR 5 recap playback correction
+
+During [review A on Question 2](../../plans/pr5-follow-up-code-review-questions.md#question-2), the team heard only the first two sentences of “Biscuit takes first! Biscuit overtook Pepper. Your cheer gave a speed boost.” The controller supplied the full text in one utterance. Seed 4 with Cheer at 9,500 ms reproduces that exact caption. The original cause of the device cutting off speech was not independently established.
+
+The composer retains the sentences it already builds. The controller displays their joined text once. The speaker sends one sentence at a time, advancing only after successful completion and retaining one active job throughout. This preserves punctuation in names. Mute, hiding the tab, replay and playback errors discard the remaining sentences. A late callback cannot advance or repeat the recap. The change adds no model calls. FR-07–09 and US-10 and US-12 already cover this behavior.
+
+On December 17, 2026 (UTC+8), the user reported the issue resolved. The separate local listening attempt was interrupted, so there is no independent audio recording result. The updated [demo step 3](../../../../DEVELOPMENT.md#pr-5-demo-checks) covers full playback and intentional interruption.
+
+- Node 24.22.3 with FC_SEED=594022 and Vitest threads passed 138/138 tests across 18 files, including five browser speech adapter scenarios with controlled callbacks and one stale completion regression. Type checking and the production build passed. The generated recap tests also verify that joining the sentences reproduces the displayed caption.
+- The earlier 32/32 mock Chrome run predates this correction. Playwright discovered 32 tests, but the latest launch failed with `spawn EPERM` before execution. Verify both the quality and mock Chrome jobs on the published commit before merging. Live provider access, cost, latency and presentation-device measurements remain separate demo checks.
+- Partial PBT compliance remains unchanged. PBT-02 covers existing wire round trips, PBT-03 covers evidence and caption invariants, PBT-07 uses bounded race fixtures, PBT-08 supports shrinking and seed replay, and PBT-09 uses fast-check with Vitest. PBT-01, 04, 05, 06 and 10 are advisory. No new data format or gameplay rule was introduced.

@@ -97,3 +97,50 @@ test('browser speech handles instant end, missing start, cancellation and a heal
     vi.useRealTimers();
   }
 });
+
+test.each(['update','start'])('stale speech retired at %s keeps a fresh waiting highlight',when=>{
+  let valid=true;
+  const calls:string[]=[],starts:(()=>void)[]=[],ends:(()=>void)[]=[];
+  const cancel=vi.fn();
+  const s=new Speaker((text,start,end)=>{
+    calls.push(text);starts.push(start);ends.push(end);return cancel;
+  });
+  s.play(line('snack','routine'),()=>valid);
+  s.play(line('pass'),()=>true);
+  valid=false;
+  if(when==='update') s.cancelStale();
+  else starts[0]!();
+  expect(cancel).toHaveBeenCalledOnce();
+  expect(calls).toEqual(['snack','pass']);
+  starts[1]!();
+  starts[0]!();
+  ends[0]!();
+  expect(s.status()).toBe('playing');
+  ends[1]!();
+  expect(s.status()).toBe('ready');
+});
+
+test('an already audible routine can finish when the triggering action ends',()=>{
+  const {s,stop,ends}=fixture();
+  let valid=true;
+  s.play(line('snack','routine'),()=>valid);
+  valid=false;
+  s.cancelStale();
+  expect(stop).not.toHaveBeenCalled();
+  ends[0]!();
+  expect(s.status()).toBe('ready');
+});
+
+test('a late first end cannot advance a second sentence or replace its cancel handle',()=>{
+  const {s,calls,ends,stop}=fixture();
+  const parts=['Dr. Pip wins!', 'Dr. Pip overtook Pepper.', 'No cheer used.'];
+  s.play(line(parts.join(' '),'recap'),()=>true,parts);
+  ends[0]!();
+  ends[0]!();
+  expect(calls).toEqual(parts.slice(0,2));
+  s.stop();
+  ends[1]!();
+  expect(stop).toHaveBeenCalledOnce();
+  expect(calls).toHaveLength(2);
+  expect(s.status()).toBe('ready');
+});

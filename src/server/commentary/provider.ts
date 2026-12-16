@@ -12,7 +12,7 @@ export function liveProvider(key:string, model:string=PET_MODELS.text, send:type
       method:'POST',signal,headers:{Authorization:'Bearer '+key,'Content-Type':'application/json'},
       body:JSON.stringify({
         model,store:false,
-        instructions:'Compose lively concise race commentary. For each cue select one compatible phrase by zero-based index in picks, in order. Vary rhythm. A is the actor and B is the passed racer. The order lists lanes from first to last. For recap select the most informative player moment by cue index (prefer snackPass) from index 2 onward, or -1 if none. For all other operations moment is -1.',
+        instructions:'Compose lively concise race commentary. For each cue select one compatible phrase by zero-based index in picks, in order. Vary rhythm. A is the actor and B is the passed racer. The order lists lanes from first to last. For recap choose one moment by cue index from index 2 onward, or -1 if none. Prefer snackPass among passes. If past habits are offered, choose the most informative recorded player action. The game adds the official place locally. For all other operations moment is -1.',
         input:JSON.stringify({...req,options:req.cues.map(c=>phrases[c])}),
         text:{format:{type:'json_schema',name:'race_lines',strict:true,schema:{
           type:'object',additionalProperties:false,required:['picks','moment'],

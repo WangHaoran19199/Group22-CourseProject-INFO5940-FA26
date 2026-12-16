@@ -12,12 +12,21 @@ export const phrases = {
   win: ['{A} takes first!', 'First place goes to {A}!'],
   snackPass: ['{A} passed {B} during the snack stop.', 'While {B} ate, {A} moved past.'],
   overtake: ['{A} overtook {B}.', '{B} fell behind {A}.'],
+  pastSnack: ['{A} paused for a snack', '{A} took a snack break'],
+  pastChase: ['{A} sped up to chase a rival', '{A} burst into a chase'],
+  pastScratch: ['{A} stopped to scratch', '{A} paused at the scratching post'],
+  pastNap: ['{A} slowed down for a nap', '{A} got sleepy and slowed down'],
   unused: ['No cheer used.', 'The cheer went unused.'],
   'no-boost': ['Cheer accepted without a boost.', 'The cheer never became a boost.'],
   clipped: ['The finish cut the boost short.', 'The boost lasted to the line.'],
   boosted: ['Your cheer gave a speed boost.', 'The cheer triggered a full boost.'],
 } as const;
 export type Cue = keyof typeof phrases;
+export const pastHabits = {
+  'snack-stop':'pastSnack', 'chase-burst':'pastChase',
+  'post-scratch':'pastScratch', 'nap-slowdown':'pastNap',
+} as const satisfies Record<import('./pet').HabitId,Cue>;
+const habitCues:ReadonlySet<Cue> = new Set(Object.values(pastHabits));
 export type Request = { op:'prepare'|'highlight'|'recap'; cues:Cue[]; order:number[]; player:number; rival:number };
 export type Choice = { picks:number[]; moment:number };
 export type Reply = Choice & { mode:'mock'|'live' };
@@ -35,9 +44,10 @@ export function validRequest(x:unknown): x is Request {
   if (order.length!==3 || !order.every(lane) || new Set(order).size!==3) return false;
   if (op==='highlight') return cues.length===1 && cues[0]==='pass' && lane(rival) &&
     rival!==player && (order[0]===player || order[0]===rival);
-  return op==='recap' && rival===-1 && cues[0]==='win' && cues.length>=2 &&
+  const moments=cues.slice(2);
+  return op==='recap' && rival===-1 && cues[0]==='win' && cues.length>=2 && moments.length<=2 &&
     ['unused','no-boost','clipped','boosted'].includes(cues[1]!) &&
-    cues.slice(2).every(c=>c==='overtake'||c==='snackPass');
+    (moments.every(c=>c==='overtake'||c==='snackPass') || moments.every(c=>habitCues.has(c)));
 }
 export function validChoice(req:Request, value:unknown):value is Choice {
   if (!keys(value,['picks','moment'])) return false;

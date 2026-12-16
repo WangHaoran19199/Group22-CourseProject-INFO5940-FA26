@@ -78,3 +78,39 @@ Use npm test and npm run test:e2e. For reproducible property tests set FC_SEED=5
 The browser job runs separately from the unit and property suite. It uses the Ubuntu runner's Google Chrome and the mock Vite server on port 5174. To reproduce locally, install Google Chrome, run `npm ci` and use `npm run test:e2e -- --workers=1 --retries=0 --reporter=list`. Check the browser job log for failures. A passing mock run does not verify audible playback or model access.
 
 For the demo, verify speech at countdown and again after unmuting. If the browser cannot start an utterance, the game retains captions and tries the next eligible call. Verify sound on the actual presentation device.
+
+### PR 5 commentary regressions
+
+Use Node 24 with the locked dependencies. These checks use mocks. In PowerShell, run the following from the repository root.
+
+```powershell
+$env:FC_SEED = '594022'
+npm test -- --pool=threads tests/unit/commentary-controller.test.ts tests/unit/commentary-speech.test.ts tests/unit/commentary-evidence.test.ts tests/unit/commentary-api.test.ts tests/unit/commentary-contract.test.ts tests/unit/session.test.ts
+npm test -- --pool=threads
+npm run build
+npm run test:e2e -- tests/e2e/commentary.spec.ts --workers=1 --retries=0 --reporter=list
+```
+
+The browser tests control the clock and seeds only on the test page. At 1280×720 and 1366×768, check that returning to countdown preserves the opening. In seed 393, let Hoot’s pass interrupt the snack line, then cheer during the stop. Both the snack and queued Cheer should fit in the caption. Replay with seed 269 and leave Cheer unused. Check Biscuit’s third place against the recap. The [patch report](aidlc-docs/construction/u-01/code/commentary-summary.md#pr-5-follow-up) distinguishes local results from checks that still need Chrome or a real voice.
+
+### PR 5 demo checks
+
+The automated mock suite checks captions and race state. Use the actual presentation laptop, display, audio output and Chrome profile to verify playback and visible timing. Record the date, browser version, viewport, provider mode and observed result of each check. Keep personal paths, keys and raw request data out of the record.
+
+**Browser speech with mock responses.** From the repository root in a fresh PowerShell window, run the following with the locked dependencies installed. This sets the provider only for that shell. The production build uses browser speech. The development mock simulates it.
+
+```powershell
+$env:PET_PROVIDER = 'mock'
+npm run build
+# Continue only if the build succeeds.
+npm start
+```
+
+1. Open [the local game](http://127.0.0.1:8787/) in Chrome. Select Biscuit, confirm, turn sound on and start. Listen for one introduction when countdown begins. During a second countdown, switch away and back before Go. The caption should return without repeating the introduction.
+2. Cheer during the snack stop. Check that both the snack and queued Cheer are visible. Mute mid-call. Speech should stop while captions and movement continue. Unmute and check the next eligible call. A delayed snack line should never begin during the chase.
+3. At the finish, check that the order appears without waiting for the recap. Compare the recap with the winner, player place, recorded action and Cheer outcome. With sound on, stay on Results until the voice finishes. Check that each displayed sentence is spoken once, including the last one (for example, “Your cheer gave a speed boost.”). In another round, mute or replay during the second sentence. No remaining sentence from that recap should play. If the device has no usable voice, verify the sound status and readable captions. Record audible playback as unverified on that device.
+4. To check visible timing, record the game window only with a known frame rate. Compare the first frame showing the last finish with the first showing the full ranking. Divide the frame difference by frames per second and report the observed delay. Note any stalls and whether a new round or muted playback changes the result. Stop the local server with Ctrl+C and close the temporary shell.
+
+**Live rehearsal.** Confirm account access and budget with Kelan before making paid requests. Use the team's private live configuration in a separate shell and verify live mode. Run one prepared Biscuit round. Record the opening wait, any highlight delays, time from ranking to recap, and actual usage and cost from the team dashboard. For commentary, expect one preparation request, zero to two highlights and one recap. A mock result or a missing key cannot verify model access. Record any error by operation without copying credentials or payloads.
+
+**Hosted checks.** After team acceptance and publication, match the new commit to the PR's quality and browser jobs. A green check on an earlier commit does not cover the local patch.

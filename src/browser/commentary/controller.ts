@@ -13,11 +13,12 @@ export class Controller implements Commentary {
   private source?:Evidence;
   private round=new AbortController();
   private lines:Partial<Record<Cue,string>>={};
-  private lastRoutine?:RaceEvent;
   private last=0;
   private elapsed=0;
+  private snapshot?:RaceUpdate['snapshot'];
   private attempts=0;
   private leader?:string;
+  private opening?:Caption;
   private active=false;
   private away=false;
   private live?:AbortController;
@@ -34,10 +35,10 @@ export class Controller implements Commentary {
     this.view={...this.view,...patch,voice:this.speaker.status()};
     this.listeners.forEach(fn=>fn());
   }
-  private display(line:Caption,current=()=>true,spoken=line){
+  private display(line:Caption,current=()=>true,parts=[line.text]){
     if(!current()) return;
     this.publish({captions:[line]});
-    if(this.view.sound&&!this.away) this.speaker.play(spoken,current);
+    if(this.view.sound&&!this.away) this.speaker.play(line,current,parts);
   }
   setSound(sound:boolean){
     if(!sound) this.speaker.stop();
@@ -48,7 +49,7 @@ export class Controller implements Commentary {
     if(value){
       this.invalidate();
       this.speaker.stop();
-      if(this.active) this.publish({captions:[]});
+      if(this.active && this.snapshot) this.publish({captions:[]});
     }
   }
   private invalidate(){
@@ -64,7 +65,8 @@ export class Controller implements Commentary {
     this.invalidate();
     this.speaker.stop();
     this.recap=this.leader=this.source=undefined;
-    this.lastRoutine=undefined;
+    this.opening=undefined;
+    this.snapshot=undefined;
     this.last=this.elapsed=this.attempts=0;
     this.lines={};
     this.publish({raceId:null,captions:[],error:null});
@@ -81,13 +83,19 @@ export class Controller implements Commentary {
       request.cues.forEach((cue,i)=>{this.lines[cue]=phrases[cue][reply.picks[i]!]!;});
       const opening:Caption={raceId:brief.raceId,kind:'opening',text:source.render(this.lines.opening!,brief.playerId),
         refs:[],timeMs:0,priority:1};
-      this.active=true;
+      this.opening=opening;
       this.publish({mode:reply.mode});
-      this.display(opening);
       return ok({opening,routine:{...this.lines}});
     }catch{
       return fail('prepareLines',signal.aborted?'superseded':'provider','Unable to prepare the opening.');
     }
+  }
+  showOpening(raceId:string){
+    const line=this.opening;
+    if(!line || line.raceId!==raceId) return;
+    this.opening=undefined;
+    this.active=true;
+    this.display(line,()=>this.active && !this.snapshot && this.view.raceId===raceId);
   }
   observe({snapshot:s,events}:RaceUpdate){
     if(!this.active||s.raceId!==this.view.raceId||s.timeMs<this.elapsed) return;
@@ -104,35 +112,71 @@ export class Controller implements Commentary {
     const changes=fresh.filter(e=>e.kind==='pass'&&e.place===1);
     if(this.leader!==s.standings[0]||changes.length) this.invalidate();
     this.leader=s.standings[0];
+    this.snapshot=s;
+    this.speaker.cancelStale();
     const prev=this.view.captions[0];
-    if(prev && s.timeMs-prev.timeMs>3000) {
+    if(prev && (prev.kind==='opening' || s.timeMs-prev.timeMs>3000)) {
       if(prev.kind==='highlight') this.invalidate();
       else this.publish({captions:[]});
     }
+    const routines:RaceEvent[]=[];
     for(const e of fresh){
       if(e.seq<=this.last) continue;
       this.last=e.seq;
       if(this.away) continue;
       if(e===changes.at(-1)) this.highlight(e,s.standings);
+      if(s.timeMs-e.atMs<=1500 && (e.kind==='habit-start'||e.kind==='boost-start'||e.kind==='cheer-accepted')){
+        routines.push(e);
+      }
+    }
+    if(routines.length) this.routine(s,routines);
+  }
+  private routine(s:RaceUpdate['snapshot'],events:RaceEvent[]){
+    const cheer=events.find(e=>e.kind==='cheer-accepted');
+    // A highlight can replace the caption while the player's habit is still active.
+    // Use the engine's effect identity, even when its start came in an earlier frame.
+    if(cheer?.kind==='cheer-accepted'){
+      const effect=s.racers.find(r=>r.id===cheer.racerId)?.effect;
+      if(cheer.queued && effect && effect.kind!=='cheer-boost' && s.cheer==='queued'){
+        const habit=this.renderCue(effect.kind,cheer.racerId);
+        const queued=this.renderCue('queued',cheer.racerId);
+        const first=effect.startSeq<cheer.seq;
+        const refs=first?[effect.startSeq,cheer.seq]:[cheer.seq,effect.startSeq];
+        const text=first?habit+' '+queued:queued+' '+habit;
+        const sameUpdate=events.some(e=>e.seq===effect.startSeq);
+        this.callRoutine(cheer,refs,text,sameUpdate?text:queued);
+        return;
+      }
+      const boost=events.find(e=>e.kind==='boost-start' && e.cheerSeq===cheer.seq && e.racerId===cheer.racerId);
+      if(!cheer.queued && boost){
+        const text=this.renderCue('cheer',cheer.racerId)+' '+this.renderCue('boost',cheer.racerId);
+        this.callRoutine(boost,[cheer.seq,boost.seq],text);
+        return;
+      }
+    }
+    for(const e of events){
       const cue=e.kind==='habit-start'?e.habit:e.kind==='boost-start'?'boost':
         e.kind==='cheer-accepted'?(e.queued?'queued':'cheer'):undefined;
-      if(!cue||!this.lines[cue]||s.timeMs-e.atMs>1500) continue;
-      const line:Caption={raceId:s.raceId,kind:'routine',text:this.source!.render(this.lines[cue]!,e.racerId),
-        priority:1,refs:[e.seq],timeMs:e.atMs};
-      // A queued cheer and the habit blocking it can arrive in either order.
-      // Preserve both captions without repeating the previous utterance.
-      const prior=this.lastRoutine;
-      const shown=this.view.captions[0];
-      const sameRacer=prior?.racerId===e.racerId;
-      const duringHabit=cue==='queued' && prior?.kind==='habit-start' &&
-        s.racers.some(r=>r.id===e.racerId && r.effect?.startSeq===prior.seq);
-      const sameStart=e.kind==='habit-start' && prior?.kind==='cheer-accepted' &&
-        prior.queued && prior.atMs===e.atMs;
-      this.lastRoutine=e;
-      if(sameRacer && shown?.kind==='routine' && shown.refs.at(-1)===prior.seq && (duringHabit||sameStart)){
-        this.display({...line,text:shown.text+' '+line.text,refs:[prior.seq,e.seq]},()=>true,line);
-      }else this.display(line);
+      if(cue && this.lines[cue]) this.callRoutine(e,[e.seq],this.renderCue(cue,e.racerId));
     }
+  }
+  private renderCue(cue:Cue,id:string){
+    return this.source!.render(this.lines[cue]!,id);
+  }
+  private callRoutine(event:RaceEvent,refs:number[],text:string,spoken=text){
+    const line:Caption={raceId:event.raceId,kind:'routine',text,priority:1,refs,timeMs:event.atMs};
+    // A spoken call may start well after its caption was published.
+    const current=()=>{
+      const s=this.snapshot;
+      if(!this.active || !s || s.raceId!==event.raceId || this.away) return false;
+      const effect=s.racers.find(r=>r.id===event.racerId)?.effect;
+      if(event.kind==='cheer-accepted'){
+        if(!event.queued) return s.cheer==='queued' || s.cheer==='active';
+        return s.cheer==='queued' && (refs.length===1 || !!effect && refs.includes(effect.startSeq));
+      }
+      return effect?.startSeq===event.seq;
+    };
+    this.display(line,current,[spoken]);
   }
   private highlight(e:RaceEvent,order:readonly string[]){
     if(e.kind!=='pass'||this.attempts>=2||this.live||this.elapsed-e.atMs>3000) return;
@@ -164,8 +208,9 @@ export class Controller implements Commentary {
       const {request,compose}=this.source!.recap(record);
       const reply=await this.send(request,signal);
       if(signal.aborted) throw Error();
-      const line:Caption={raceId:record.raceId,kind:'recap',priority:3,timeMs:record.ranking.at(-1)!.atMs,...compose(reply)};
-      this.display(line);
+      const {parts,text,refs}=compose(reply);
+      const line:Caption={raceId:record.raceId,kind:'recap',priority:3,timeMs:record.ranking.at(-1)!.atMs,text,refs};
+      this.display(line,undefined,parts);
       return ok(line);
     }catch{
       return fail('recap',signal.aborted?'superseded':'provider','Unable to prepare the recap.');

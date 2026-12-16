@@ -17,6 +17,7 @@ export class MockCommentary implements Commentary {
   private pending = false;
   private requests = 0;
   private last = 0;
+  private opening?: Caption;
   private live = false;
   private mutedByTab = false;
   private version = 0;
@@ -73,13 +74,14 @@ export class MockCommentary implements Commentary {
     if (value) {
       this.version++;
       this.silence();
-      if (this.live) this.publish({ captions: [] });
+      if (this.live && this.view.captions[0]?.kind !== 'opening') this.publish({ captions: [] });
     }
   }
   private retire() {
     this.scope.abort();
     this.scope = new AbortController();
     this.version++;
+    this.opening = undefined;
     this.live = this.pending = false;
     this.silence();
   }
@@ -102,12 +104,20 @@ export class MockCommentary implements Commentary {
       'chase-burst': 'chases a rival!', 'nap-slowdown': 'is getting sleepy!' };
     const opening: Caption = { raceId, kind: 'opening', text: `All eyes on ${this.names.get(brief.playerId)}. Ready, set…`,
       priority: 1, refs: [], timeMs: 0 };
-    this.live = true;
-    this.show(opening);
+    this.opening = opening;
     return ok({ opening, routine: this.routine });
+  }
+  showOpening(raceId: string) {
+    const opening = this.opening;
+    if (!opening || opening.raceId !== raceId) return;
+    this.opening = undefined;
+    this.live = true;
+    this.speak(opening);
+    this.publish({ captions: [opening] });
   }
   observe({ snapshot, events }: RaceUpdate) {
     if (!this.live || snapshot.raceId !== this.view.raceId) return;
+    if (this.view.captions[0]?.kind === 'opening') this.publish({ captions: [] });
     const leader = snapshot.standings[0];
     if (leader !== this.leader) {
       this.version++;

@@ -23,6 +23,8 @@ export type CommentaryView = {
 };
 export interface Commentary {
   prepare(brief: RaceBrief): Promise<Result<PreparedLines>>;
+  // Session releases the prepared opening once artwork and text are ready.
+  showOpening(raceId: string): void;
   observe(update: RaceUpdate): void;
   finish(record: FinishRecord): Promise<Result<Caption>>;
   setSound(enabled: boolean): void;

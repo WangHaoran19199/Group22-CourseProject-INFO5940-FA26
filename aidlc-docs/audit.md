@@ -2641,3 +2641,294 @@ Ken relayed team approval of the caption correction and local PR draft update. T
 **Timestamp**: 2026-12-15T17:09:07+00:00
 
 Ken relayed team approval for the voice recovery fix and authorized a local PR draft update and a separate mock Chrome job for pull requests. Technical evidence and remaining checks are in the [verification report](construction/u-01/code/commentary-summary.md#voice-recovery-and-browser-verification). All 114 local tests passed. The workflow discovered 30 browser journeys. Hosted execution, live model access and reliable audible playback remain unverified. No PR or push was requested.
+
+## Construction review of PR #5
+
+**Timestamp**: 2026-12-16T15:28:39Z
+
+**User Input**: "using AI-DLC, let us review this branch we're currently on and its PR#5 into main. please examine if the code or any other aspect of the implementation contains issues we may want to fix, and share your thought with me. FYI, the team decided that we can make another commit to the banch contain fixes if any fix is needed"
+
+**AI Response**: "I’ll check the branch and PR #5 against `main`, read the AI-DLC requirements and handoff notes, then run the relevant tests. I’ll separate issues worth fixing before merge from work the team has already deferred."
+
+**Context**: Resumed the existing U-01 Commentary and Audio review. Clean TypeScript and npm workspace, feature/commentary-audio at 6837f10, main at 2b9d536. Skipped disabled Security and Resiliency baselines. Partial property-based testing and team privacy rules apply. This review does not change requirements or stories.
+
+---
+
+## PR #5 review findings
+
+**Timestamp**: 2026-12-16T15:33:03Z
+
+**AI Response**: Reviewed [PR #5](https://github.com/WangHaoran19199/Group22-CourseProject-INFO5940-FA26/pull/5) against main at 2b9d536. Recommended one focused follow-up before merging. GitHub showed nine commits, 43 files, head 6837f10, both checks passing, no conflicts and a pending review. No GitHub review, approval, commit, push or merge performed.
+
+**Context**: U-01 review only. The progress updates covered the branch scope, worker restrictions, passing hosted checks, thread-based rerun and targeted reproductions. Updated the shared state and audit only. Checked both against FR-06 through FR-09, NFR-01/02/06 and US-08 through US-10 and US-12. No requirements or story changes. The following suggestions remain subject to team review.
+
+- US-08/10. Biscuit, seed 393, muted, 20 ms updates. A snack starts at 8,920 ms and Hoot passes at about 8,922 ms. The default offline highlight replaces the snack caption. Cheer at 9,190 ms leaves only the queued acknowledgement at 9,200 ms despite the active snack. Controller.observe depends on the previous visible caption. Use the active effect and its start sequence to retain both facts. Also check seed 1 with Cheer at 4,990 ms. At 5,000 ms the speaker takes the acknowledgement but the final caption contains only the boost.
+- US-08/10. With seed 1 and a controlled speaker, defer the snack start callback from the 9,240 ms update until 10,640 ms. Chase has started but the old routine still plays. Check the source event before speech starts and release stale pending routines without interrupting valid playback.
+- US-08. With Session and an immediate mock response, hold artwork loading. The opening is offered to the speaker while the session still waits, even if artwork then fails. Hiding and restoring the controller during countdown also loses the opening caption. Present the prepared line when countdown starts and retain the text across visibility changes without replaying audio.
+- US-12. With Biscuit, seed 269 and no Cheer, the log includes a snack and chase but no player pass. The recap gives only the winner and unused Cheer. Consider a factual habit fallback without claiming a cause for the finishing place.
+
+**Verification**: Node 24.22.3, FC_SEED=594022. Production build with type checking passed. Default Vitest forks and local Playwright hit spawn EPERM. With the threads pool all 114 tests in 18 suites passed. The hosted checks passed separately. Additional in-memory probes used the real engine, mock transports, controlled artwork and playback. No real audio or paid requests. Partial PBT evidence includes the recap JSON round trip (02), generated reference and race invariants (03), domain generators (07), reproducible seed and shrinking (08) and fast-check with Vitest (09). These checks do not cover all the timing combinations above.
+
+---
+
+## PR #5 follow-up scope decision
+
+**Timestamp**: 2026-12-16T15:55:20Z
+
+**User Input**: "the team has decided to implement the patch commit targeting the 4 issues you identified above and all other enhancements you recommended, please proceed"
+
+**AI Response**: "I’ll treat the team’s decision as approval of the four fixes and their regression tests. I’ll check the current branch and AI-DLC approval records, then document the patch design and file-level plan before changing code."
+
+**Context**: U-01 Commentary and Audio, feature/commentary-audio at 6837f10. Retain the approved model-selection approach, gameplay, limits and local runtime. Security and Resiliency extensions remain disabled and skipped. Partial PBT remains enabled. Reviewed impact on requirements and stories. The team selected corrections within FR-06 through FR-09 and US-08, US-09, US-10 and US-12.
+
+---
+
+## PR #5 follow-up implementation plan review
+
+**Timestamp**: 2026-12-16T15:56:41Z
+
+**AI Response**: "The opening fix needs a change to the shared Session–Commentary interface. The original plan covered the controller but left that interface and its test double unchanged. I’ll include both in the follow-up plan so the mock and the app use the same countdown behavior."
+
+**Approval prompt**: "Does the team approve the affected files, design and all six steps in order for implementation and offline verification?"
+
+**Context**: Code Generation Part 1, [complete six-step sequence](construction/plans/u-01-code-generation-plan.md#pr-5-commentary-follow-up) and [answer file](construction/plans/pr5-follow-up-code-generation-questions.md). Scope selected. New sequence pending approval under Steps 6–8 of the repository workflow. Checked plan, decision file, status and audit against the existing requirements and stories. No change to player requirements, acceptance criteria or gameplay.
+
+---
+
+## PR #5 patch baseline and plan validation
+
+**Timestamp**: 2026-12-16T15:57:27Z
+
+**AI Response**: "The four fixes are approved in scope. The repo’s AI-DLC Code Generation step 7 requires approval of the new six-step sequence before editing code because it also changes the shared countdown interface and recap validation. Please record the decision in `aidlc-docs/construction/plans/pr5-follow-up-code-generation-questions.md` and tell me when it’s ready. I’ll check the baseline while you review."
+
+**Context**: Checked the six plan steps, application paths, document links and diff. Before patch implementation, Node 24.22.3 with FC_SEED=594022 passed all 114 tests in 18 suites using the Vitest threads pool. Type checking and production build passed. Playwright discovered 30 tests in three files. Local execution stopped at spawn EPERM before any journey ran. No paid calls. This evidence applies only to 6837f10. Documentation records preserve current requirements and stories.
+
+---
+
+## PR #5 plan clarification
+
+**Timestamp**: 2026-12-16T16:06:41Z
+
+**User Input**:
+
+```text
+as a side note, have you been able to see PR#5's description before? "
+
+## What changed
+
+I connected commentary and audio to the race session from [#4](https://github.com/WangHaoran19199/Group22-CourseProject-INFO5940-FA26/pull/4). The race engine still determines movement, Cheer timing and official results.
+
+- Prepare the opening and routine lines in one batch. Show routine captions when their events happen.
+- Request up to two live calls per race when the player takes or loses first place from 2 seconds onward. Discard calls older than 3 seconds or invalidated by a lead change, finish, hidden tab or replay.
+- Keep captions visible on mute or voice failure. Show official results before the recap. Keep snack and queued Cheer captions visible together. Give boost credit only when a boost starts.
+- Let the model choose compatible phrases and recap evidence. The game supplies racer names and positions locally.
+- After a voice failure, keep captions and try the next eligible line. Discard stale queued speech.
+- Add a separate Chrome job for all 30 mock browser journeys.
+
+## How to review
+
+Run `npm ci` and `npm run dev:mock`. Select Biscuit, confirm the pet and start a race. Mute during the opening, cheer during a snack stop and compare the recap with the finish order. Replay while a recap is pending and check that the old line never appears.
+
+
+
+Please check lead changes, mute and replay behavior, and whether the recap matches the race. The [implementation report](https://github.com/WangHaoran19199/Group22-CourseProject-INFO5940-FA26/blob/6837f107e71738b291869ebd110ce005b84d9cfb/aidlc-docs/construction/u-01/code/commentary-summary.md) includes the verification limits.
+
+## Verification
+
+- Type checking, 114 tests across 18 suites and the production build passed locally with Node 24 and FC_SEED=594022.
+- Ran 1,500 simulated races across 500 seeds. All recaps matched the winner and cheer outcome. No race used more than two live highlight requests.
+- Added regression tests for overlapping snack and Cheer events and a queued cheer without a boost. See the [technical review](https://github.com/WangHaoran19199/Group22-CourseProject-INFO5940-FA26/blob/6837f107e71738b291869ebd110ce005b84d9cfb/aidlc-docs/construction/u-01/code/commentary-summary.md#technical-review-of-91eed11).
+- Checked all three mock HTTP operations and Chrome race and replay flows before the caption correction. The sampled results caption fit at 1280×720 and 1366×768.
+- Local Playwright stopped at Chrome launch. Test discovery passed. See the PR checks for the hosted run.
+- The Chrome demo preserved captions, Cheer and results during speech failure. Audio was intermittent. Before the demo, verify playback on the presentation laptop, end-to-end timing, model access, latency and cost. No paid calls were made.
+
+
+
+"
+```
+
+**AI Response**: "Yes. I read the full description in your open GitHub tab during the original review. It matches what you pasted, including the verification limits."
+
+**Context**: U-01 follow-up clarification recorded at the timestamp above. No change to requirements, stories or approval status.
+
+---
+
+## PR #5 plan clarification
+
+**Timestamp**: 2026-12-16T16:06:41Z
+
+**User Input**:
+
+```text
+just to be sure, Issue 4 — Some race recaps provide very little actual analysis you identified is covered in the plan by change number four, correct?
+```
+
+**AI Response**: "Yes. Step 4 covers Issue 4 under US-12. It adds a habit-based recap when there’s no player-related pass."
+
+**Context**: U-01 follow-up clarification recorded at the timestamp above. No change to requirements, stories or approval status.
+
+---
+
+## PR #5 plan clarification
+
+**Timestamp**: 2026-12-16T16:06:41Z
+
+**User Input**:
+
+```text
+just to be sure, Issue 4 — Some race recaps provide very little actual analysis you identified is covered in the plan by change number four, correct?
+```
+
+**AI Response**: "Confirmed against the saved plan, including the seed 269 regression case."
+
+**Context**: U-01 follow-up clarification recorded at the timestamp above. No change to requirements, stories or approval status.
+
+---
+
+## PR #5 follow-up plan approval
+
+**Timestamp**: 2026-12-16T16:09:07Z
+
+**User Input**: "the team has made an answer in the file, please proceed"
+
+**File response**: "[Answer]: A"
+
+**AI Response**: "I’ll read the team’s answer and check the working tree. If the plan is approved, I’ll implement the six steps in order and verify each fix against the cases from the review."
+
+**Context**: Verified [answer A](construction/plans/pr5-follow-up-code-generation-questions.md). Full plan approved. Starting U-01 Code Generation Part 2 on 6837f10. Retain partial PBT and skip disabled Security and Resiliency baselines. The reviewed scope stays within the approved requirements and stories.
+
+---
+
+## PR #5 follow-up steps 1 through 3
+
+**Timestamp**: 2026-12-16T16:11:51Z
+
+**AI Response**: Confirmed team approval A. Reproduced the caption failures, delayed speech and opening before artwork readiness. The controller pairs related facts from the snapshot, releases obsolete unstarted speech, and waits for Session to release the opening at countdown. The test double uses the same countdown interface.
+
+**Context**: Steps 1–3 complete. Three new caption cases, four speech cases and seven countdown cases failed before their corrections. All 43 tests in the four focused suites and type checking passed afterward. Plan and progress updates preserve FR-06 through FR-09 and US-08–10 and US-12.
+
+---
+
+## PR #5 follow-up recap and offline verification
+
+**Timestamp**: 2026-12-16T16:14:33Z
+
+**AI Response**: Seed 269 now includes a verified habit and third place. All 132 Vitest tests, type checking and production build passed. All 1,500 mock races matched winner and Cheer evidence and stayed within budget. Playwright found 32 tests but Chrome launch was blocked locally.
+
+**Context**: Steps 4 and 5 complete with browser limitations. Before step 4 the seed 269 example, generated no-pass cases and habit HTTP test failed. The 11 evidence and API checks now pass. Node 24.22.3, FC_SEED=594022, threads pool. A direct headless Chrome launch independently reproduced spawn EPERM. No paid provider calls or external publication. These changes implement the existing US-12 criteria and require no change to requirements or stories.
+
+---
+
+## PR #5 follow-up code review request
+
+**Timestamp**: 2026-12-16T16:15:25Z
+
+**AI Response**: Implemented the four selected changes, regression tests and verification notes. All 132 tests and the build passed. Local browser execution remains blocked. The local patch commit awaits team acceptance.
+
+**Approval prompt**: "Does the team accept the implemented follow-up with the listed verification limits for one local commit on `feature/commentary-audio`?"
+
+**Context**: U-01 Code Generation Part 2. [Review file](construction/plans/pr5-follow-up-code-review-questions.md) and [verification report](construction/u-01/code/commentary-summary.md#pr-5-follow-up). Reviewed each patch document against the existing requirements and stories. No changes to FR-06 through FR-09, US-08 through US-10 or US-12 are needed. The publication and merge decisions remain with the team.
+
+---
+
+---
+
+## U-01 · PR #5 follow-up · local resumption
+
+**Timestamp**: 2026-12-16T17:04:25.150Z
+
+**User Input**: "the team has made an answer in the file, please proceed"
+
+**User Input**: "I know there was a connection issue just now but it seems weird that it should block your access to the local repo and Git, where you can access the approval file. nevertheless I have attached it here"
+
+**User Input**: "another connection issue just now, please resume"
+
+**User Input**: "another connection issue just now, please resume"
+
+**AI Response**: The public copy at 6837f10 lacked the local amendment. Its 114 tests, type check and build passed before changes. Separate mock checks reproduced the caption collision, stale speech, premature opening and missing habit evidence. Confirmed `[Answer]: A` in the local `aidlc-docs/construction/plans/pr5-follow-up-code-generation-questions.md` and resumed the six-step plan after two interruptions. Local command execution is unavailable at resumption. The local checkout remains authoritative.
+
+**Impact**: FR-06 through FR-08, NFR-01, NFR-02, NFR-06 and US-08, US-09, US-10 and US-12 already cover this work. No requirements or story change. Security and resiliency extensions skipped as configured. Partial property-based testing applies.
+
+---
+
+## PR #5 · Reconciliation after reconnection
+
+**Timestamp**: 2026-12-16T17:09:40.899Z
+
+**AI Response**: Verified the local `feature/commentary-audio` branch in Source Control. The [ordered changes](construction/plans/u-01-code-generation-plan.md#pr-5-commentary-follow-up) and the earlier local audit show that the implementation and regression work had already completed before the public-copy review. The local [patch report](construction/u-01/code/commentary-summary.md#pr-5-follow-up) is authoritative. The 114 baseline tests and reproductions in the preceding entry apply only to 6837f10.
+
+**Verification**: The existing report records 132 passing tests in 18 suites, type checking, build and diff checks, plus 1,500 mock races. No fresh test run occurred during recovery. The Windows command runner could not initialize. The earlier Playwright discovery of 32 journeys does not establish a browser pass. Both viewport checks, audible playback and live provider checks remain open.
+
+**Decision**: The recorded A approves implementation. The separate [code review](construction/plans/pr5-follow-up-code-review-questions.md) is unanswered. Preserve the local patch and wait for that decision before making the single local commit. No application edits, commit, push or merge during recovery. This audit entry does not affect requirements or user stories.
+
+---
+
+## PR #5 · Code review response and Windows command access
+
+**Timestamp**: 2026-12-16T17:16:28.640Z
+
+**User Input**: "answered, please proceed. also, I am wondering what is blocking you from using commands to access the local git, because I saw you checking VS Code visually. anything I can help with that?"
+
+**AI Response**: Rechecked local command access. The Windows sandbox requires its elevated backend for managed networking and fails before Git starts. Reviewing the saved answer and branch in VS Code. No requirements or user story impact from this session record.
+
+---
+
+## PR #5 · Additional verification requested in code review
+
+**Timestamp**: 2026-12-16T17:20:11.330Z
+
+**Team answer (Question 1)**: "A. Please retry the remaining undone checks you think you could do, or inform us how to do them for those you may not be able to do."
+
+**AI Response**: Ran the existing npm tasks through VS Code on the local branch. All 32 Playwright tests passed in Chrome with three workers in 27.1 s, including both PR #5 viewport tests. Vitest passed 132 tests in 18 files in 3.59 s. Type checking and the production build passed. The earlier browser launch failure no longer blocks the local mock suite. No direct Git command succeeded in the managed command runner.
+
+**Context**: Construction, U-01 Code Generation Part 2, Step 6. Review A requests verification and does not authorize a commit. Keep the original answer and request a new decision after recording the results and remaining demo checks. The verification and handoff updates do not change FR-06–09, NFR-01–02, NFR-05–06 or US-08–10 and US-12. No application changes, paid calls, commit, push or merge.
+
+---
+
+## PR #5 · Review after verification retry
+
+**Timestamp**: 2026-12-16T17:21:22.954Z
+
+**Approval prompt**: "Does the team accept the local PR #5 patch for one local commit on `feature/commentary-audio` with the remaining checks documented?"
+
+**Context**: Question 2 in the [code review](construction/plans/pr5-follow-up-code-review-questions.md#question-2) follows the request for more verification. The [local retry](construction/u-01/code/commentary-summary.md#pr-5-verification-retry) resolved the Chrome launch gap. No change to requirements or stories. Await team acceptance before committing.
+
+---
+
+## PR #5 · Construction U-01 · Code Generation Part 2, Step 6 resumed
+
+**Timestamp**: 2026-12-16T17:36:42Z
+
+**User Input**: "using AI-DLC, please  continue our work on a followup commit for PR#5 on the current branch. I have been following manual verification instructions in DEVELOPMENT.md and gave an answer in pr5-follow-up-code-review-questions.md."
+
+**Team answer (Question 2)**: "A. When Following the manual verification procedure currently in DEVELOPMENT.md, the team identified an issue in step 3: recap text is visually displayed as "Biscuit takes first! Biscuit overtook Pepper. Your cheer gave a speed boost." on the page but the audio drops the last sentence, reading our loud only "Biscuit takes first! Biscuit overtook Pepper.""
+
+**AI Response**: Welcome back to Draw & Dash. Resumed the approved patch after the local mock retry on feature/commentary-audio at 6837f10. Direct Git access works. Review A requests a correction to the spoken recap. Inspect the full caption and speech delivery, test the reported example and cancellation, and return for review before committing.
+
+**Context**: Existing TypeScript/npm project. The results caption already includes the Cheer outcome. FR-07–09 and US-10 and US-12 already cover speech and recap behavior. No requirements or story edits. Security and Resiliency skipped as disabled. Partial property testing remains enabled.
+
+---
+
+## PR #5 · Construction U-01 · Pre-push review and message drafts
+
+**Timestamp**: 2026-12-16T17:49:03Z
+
+**User Input**: "given that this issue has been solved, do you think there is anything else to do before pushing this followup commit? if not please draft for me a very detailed yet human-readable commit message documenting what we changed and team decisions involved (for bookkeeping and review later), etc. also please draft a short reply to the original PR#5's description telling the original author what issues have been identified and fixed and that now we believe it is ready to merge"
+
+**AI Response**: Reviewed the follow-up against 6837f10 and the team's scope and approval records. The user reports the recap issue resolved. Complete the verification notes and prepare drafts only. No authorization inferred to publish, merge or post a comment.
+
+**Context**: Resuming Code Generation Part 2, step 6. Security and Resiliency remain disabled and skipped. Partial property testing remains enabled. No change to requirements or stories.
+
+---
+
+## PR #5 · Construction U-01 · Step 6 verification and review request
+
+**Timestamp**: 2026-12-16T17:50:23Z
+
+**AI Response**: Implemented sentence-by-sentence recap playback under one cancellable job. Seed 4 with Cheer at 9,500 ms produced the reported caption. Five new scenarios first demonstrated the original single utterance. After the change, 40 focused tests and all 138 Vitest tests passed. The pre-push rerun again passed 138/138 in 18 files, type checking and production build with Node 24.22.3 and FC_SEED=594022. The 32 earlier Chrome passes preceded this correction. The current Playwright launch hit `spawn EPERM`. A separate listening attempt stopped at user interruption. The user subsequently reported the issue resolved.
+
+**Approval prompt**: "Does the team accept the corrected PR #5 follow-up for one local commit on `feature/commentary-audio`?"
+
+**Context**: [Question 3](construction/plans/pr5-follow-up-code-review-questions.md#question-3) retains both preceding review answers. Updated demo step 3, the verification report, plan and state. No change to FR-06–09, NFR-01–02, NFR-05–06 or US-08–10 and US-12. No further coding blocker identified. Drafted the commit message and PR reply for the user. Include both new review files, obtain final acceptance and verify quality and Chrome CI on the published revision before merging. No staging, commit, push, PR comment, merge or paid request.
+
+---
