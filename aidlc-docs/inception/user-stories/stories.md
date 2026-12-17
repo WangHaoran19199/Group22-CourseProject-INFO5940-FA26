@@ -1,6 +1,6 @@
 # Draw & Dash user stories
 
-**Status** — Approved by Group 22 on November 24, 2026, under the [story generation plan](../plans/story-generation-plan.md). The stories describe the required December 16 demo. Their acceptance criteria describe what the team should observe in a future build.
+**Approval history** — Group 22 approved the original stories on November 24, 2026, under the [story generation plan](../plans/story-generation-plan.md). The December 17 review clarifies the same 14 player outcomes using the [accepted build](../../construction/build-and-test/build-and-test-summary.md). See the [story map](../application-design/unit-of-work-story-map.md) for the three lead areas within U-01.
 
 **PR #3 follow-up** — Group 22 [approved](../plans/story-generation-plan.md#question-4) the added Canvas Undo and creation retry criteria. They reflect the [approved requirements addendum](../requirements/pr3-follow-up-requirements.md).
 
@@ -19,7 +19,7 @@ As a casual player, I want to start with whatever I have in mind, so I can enter
 - A drawing alone, typed text alone, and a drawing with typed text each lead to pet review. Before submitting, I can see which selected inputs will be sent to OpenAI.
 - With two strokes on the canvas, erasing one leaves the other visible. Clear Canvas removes all strokes. If I keep a typed description, I can still submit it on its own.
 - With two distinguishable strokes on the canvas, selecting **Undo** removes the latest stroke and leaves the first visible. If I submit and confirm at that point, the artwork shows only the remaining stroke. If I undo both strokes before submitting, **Undo** is disabled and a blank canvas follows the existing input rules.
-- Choosing a bundled example takes me through the same pet review, confirmation, and race as fresh input.
+- Selecting a bundled example opens its editable card and source without another interpretation. If I change the source, I get a fresh interpretation before confirming. A direct habit edit needs no new interpretation.
 
 ### US-02 Describe a pet aloud
 
@@ -29,7 +29,7 @@ As a casual player, I want to describe my pet aloud and correct what the game he
 
 **Acceptance criteria**
 
-- Microphone permission is requested when I choose to record. When recording ends, capture stops and the microphone tracks are released.
+- Microphone permission is requested when I choose to record. When recording ends, capture stops and the microphone tracks are released. If I leave Describe before permission arrives, the microphone is released and no late recording changes my pet.
 - After transcription, I can change “likes naps” to “likes snacks”. When I submit, the corrected words are used in review. Voice alone is sufficient.
 - With a drawing, typed text, or both already supplied, I can add a spoken description. The review accounts for the other inputs and my edited transcript.
 
@@ -69,6 +69,7 @@ As a casual player, I want to see the creature I imagined even when I have no dr
 
 - For text alone, voice alone, or text and voice together without a drawing, confirming the appearance produces a static, simple hand-drawn-style sprite. In a fixture describing a blue, three-eared pet, those confirmed features can be compared with the displayed sprite.
 - The race animates the same sprite. A later habit-only change reuses the approved artwork without another image-generation request.
+- While the image is being made, card fields are locked. I can leave Check and edit again. A late image cannot move me to Ready.
 - If generating my pet's image fails, the message identifies image generation and tells me to select **Confirm pet**. My edited card stays available. When the retry succeeds, the message clears and I reach Ready with the confirmed artwork.
 
 ## Racing and commentary
@@ -81,7 +82,7 @@ As a casual player, I want to see why my pet fell behind or caught up, so a funn
 
 **Acceptance criteria**
 
-- Starting a round puts my pet and two bundled computer pets on one fixed course. They finish autonomously in about 30 seconds, using the same movement and habit rules.
+- Choosing **Start Race** from Ready puts my confirmed pet in the middle lane between two bundled computer pets on one fixed course. They finish autonomously in about 30 seconds, using the same movement and habit rules.
 - With sound muted and captions covered for observation, a teammate can identify the dog dipping toward a snack and pausing, or the cat scratching a post. Reusable effects such as pause, slow, and burst make the behavior visible.
 - If a rival passes a dog during its snack pause, a chase cannot accelerate the dog during that pause. Once the pause ends, a still-eligible chase can begin and be seen. With zero habits the pet still completes the course.
 
@@ -94,6 +95,7 @@ As a casual player, I want to decide when to give one cheer, so I can take part 
 **Acceptance criteria**
 
 - When I use an available cheer during the race, the engine records one timed cheer and the control shows it has been used. A second attempt cannot apply another cheer.
+- If I Cheer during a snack stop, I see both the snack and queued Cheer, even after a lead-change caption. My pet finishes any active or due habit before boosting. If it finishes the race first, the recap distinguishes a spent Cheer from an actual boost.
 - If I never cheer, all three racers can finish and the engine still produces an official ranking.
 
 ### US-08 Follow the opening and routine race calls
@@ -104,7 +106,7 @@ As a casual player, I want the introduction and routine calls to match what I se
 
 **Acceptance criteria**
 
-- The AI opening and routine lines are prepared before the race. The opening is displayed before racing and is eligible for speech when sound is enabled.
+- The introduction and routine calls are prepared before racing. I see the opening once when the three-second countdown starts, after artwork and commentary are ready. An opening that missed the countdown cannot start playing after Go.
 - When the dog stops at a snack, its matching prepared caption appears without waiting for a live model response. In a round without that stop, the snack call never appears.
 
 ### US-09 Catch a live highlight while it matters
@@ -115,9 +117,9 @@ As a casual player, I want a surprising overtake called as it happens, so the co
 
 **Acceptance criteria**
 
-- Given a logged lead change chosen for a live highlight, the request uses the current race’s log and standings. A current returned caption identifies the actual racers and the order of the pass.
-- While a live response is pending, racers keep moving and the cheer control still works if unused. Duplicate submissions for the same highlight are suppressed, with at most one live highlight request in flight.
-- If standings supersede the claim, the race ends, or a replay starts before the response arrives, that line is discarded from captions and speech.
+- A pass into first can receive a live call from two seconds into the race if my pet takes or loses the lead. A pass between rivals alone does not trigger a request. The caption identifies the actual racers and who took first.
+- While a live response is pending, racers keep moving and the cheer control still works if unused. Duplicate submissions for the same highlight are suppressed, with at most one live highlight request in flight and at most two attempts per race.
+- A highlight expires when it is over three seconds old, the leader changes, the race ends or I leave it. Regaining a lost lead cannot revive the earlier call.
 
 ### US-10 Hear the action and mute it mid-race
 
@@ -128,7 +130,7 @@ As a casual player, I want to hear calls while I watch my pet and silence them i
 **Acceptance criteria**
 
 - With browser speech enabled and the narrator free, I hear the snack call while the race is running, recognize the dog dipping toward the treat, and mute it mid-line. Speech stops and its queue clears immediately. Racers and captions continue.
-- Routine lines that arrive during speech are captioned and their audio is skipped. A selected live overtake can be spoken during the race if still current. Only one line speaks at once and at most one highlight waits. A fresher or higher-priority highlight can replace the pending one.
+- Routine lines that arrive during speech are captioned and their audio is skipped. A selected live overtake can be spoken during the race if still current. Only one line speaks at once and at most one highlight waits. A fresher or higher-priority highlight can replace the pending one. A delayed routine cannot start speaking after its action is obsolete.
 - Sound on / Mute is available from the start screen through results. Unmuting starts with the next eligible line. On a device without a usable voice, I see the sound status and can follow the captions.
 
 ## Results
@@ -155,7 +157,8 @@ As a casual player, I want a short explanation of what my pet did, so I can conn
 **Acceptance criteria**
 
 - If the log records a cat passing the dog during its snack pause, the AI recap can explain that loss of position. Each factual claim agrees with the log and official ranking. A round without a cheer cannot credit one.
-- When ready, the brief recap is displayed alongside the result and read aloud if sound is enabled and a usable voice is available. With sound muted, I can read it.
+- If my pet was involved in no passes, the recap uses a recorded habit and my finishing place when available. Without a pass or habit, it reports the winner and Cheer outcome without inventing a cause.
+- I can read the whole recap alongside the ranking. With sound enabled and available, I hear every sentence in order, including the last one. Muting or replaying partway through cancels the remaining sentences.
 
 ## Replay
 
@@ -167,7 +170,7 @@ As a casual player, I want to try another round with my confirmed pet, so I can 
 
 **Acceptance criteria**
 
-- Choosing replay within the session reuses the confirmed card and sprite, including a previously generated sprite. The new race starts with one available cheer and a fresh event log.
+- Choosing replay within the session reuses the confirmed card and sprite, including a previously generated sprite. The new race starts with one available Cheer, a new seed and a fresh event log. Back from the race or results returns me to Ready with the same pet.
 - A line queued, speaking, or returned late from the previous race cannot become a caption or be heard in the new round.
 
 ### US-14 Restart when a required AI step fails
@@ -179,6 +182,7 @@ As a casual player, I want to know which step failed and have a way to start ove
 **Acceptance criteria**
 
 - If a required request fails, the message names the operation and offers restart. For example, a failed sprite request identifies pet image creation, and a failed recap identifies the recap.
+- If preparation fails, the race does not start. If the recap fails, I still see the three places and can race again. Missing an optional live call does not stop the race.
 - After restart, I can begin a new creation or select a prepared example. Outstanding text and speech from the failed session cannot appear in the new one.
 
 The creation-specific FR-09 retry checks are in [US-03](#us-03-settle-what-the-game-understood) and [US-05](#us-05-see-a-pet-i-described-take-shape).
@@ -207,11 +211,11 @@ The creation-specific FR-09 retry checks are in [US-03](#us-03-settle-what-the-g
 
 - **Local play (NFR-03).** Walk through creation to replay on the demo laptop using the selected vanilla TypeScript, Vite, HTML5 Canvas, Node.js, npm, and loopback Express setup. The browser runs the simulation. Hosted AI requests go through the local server and need internet access.
 - **Privacy (NFR-04).** Check the disclosure before sending selected inputs, microphone access on record, and capture release on stop. Inspect the client configuration for exposed keys and the application logs for raw or generated content. Try an oversized or unsupported input and an invalid model effect. Verify that submissions stay in application session memory and are discarded locally at session end. Provider retention is separate.
-- **Cost (NFR-05).** Use mocks in routine development and automated tests. Bundle the two computer pets and reuse confirmed sprites. The $20 budget includes $5 reserved for rehearsal and the demo. The planning estimate allows up to two live highlight calls per race. The [technical environment](../../../technical-environment.md) records the planned models, request policy, and cost assumptions.
+- **Cost (NFR-05).** Use mocks in routine development and automated tests. Bundle the two computer pets and reuse confirmed sprites. The $20 budget includes $5 reserved for rehearsal and the demo. Each race permits at most two live highlight attempts, plus one preparation batch and one recap. The [technical environment](../../../technical-environment.md) records the planned models, request policy, and cost assumptions.
 - **Tests (NFR-06).** Use Vitest examples and partial fast-check properties for the one-cheer limit, zero through two habits, sequential effects, repeatable race order, and lossless data round-trips where applicable. Preserve failing seeds and shrunk cases. Use Playwright with mock responses for independent and combined inputs, clarification, sprite use, race, captions, mute, recap, replay, and failures. Separately observe actual microphone capture and audible mid-race playback on the demo laptop.
 
 ## Scope and open details
 
 Extra courses and same-device multiplayer are optional after the core round works. Online multiplayer, accounts, a pet database, persistent care or training, a tool-calling race director, hosted voice generation, and per-pet skeletal or video animation are outside the demo.
 
-Later design work will settle the initial habit catalog, tie-breaks, effect sizes and durations, cheering during a pause, highlight selection and freshness thresholds, the finish-to-recap cutoff, and recording and upload limits. Team-account model access, actual charges and latency, sprite wait time, target-device capture and audible playback, and any switch to the lower-cost commentary model await live checks.
+The [requirements](../requirements/requirements.md#scope-boundaries-and-open-decisions) link to the accepted design rules. [Cheer timing remains an open balance observation](../../construction/build-and-test/build-and-test-summary.md#open-gameplay-limitation). US-07 guarantees a single timed input per race. It does not guarantee that a different press time changes the finishing place.

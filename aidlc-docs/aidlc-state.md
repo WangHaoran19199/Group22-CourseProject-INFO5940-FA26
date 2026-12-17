@@ -5,10 +5,11 @@
 - **Repository** — Group22-CourseProject-INFO5940-FA26
 - **Project type** — Greenfield
 - **Start date** — 2026-11-21T21:06:20Z
-- **Current stage** — Construction, U-01 Commentary and Audio on `feature/commentary-audio` from `2b9d536`. Functional Design approved. NFR Requirements approved. NFR Design approved. Code Generation Part 1 approved. Commentary steps completed: 11/11. PR #5 follow-up approved for Code Generation Part 2. Patch progress 5/6. Step 6 includes the recap playback correction. Final acceptance and the local commit remain pending. Team approved the original implementation, caption correction and voice recovery for PR preparation. [PR #5](https://github.com/WangHaoran19199/Group22-CourseProject-INFO5940-FA26/pull/5) is open at `6837f10`. Both hosted checks passed on that earlier revision. Team acceptance, fresh CI and whole-unit Build and Test remain pending.
+- **Current stage** — Workflow complete. Group 22 [accepted Build and Test](construction/plans/build-and-test-review-questions.md#question-1) on December 17, 2026. Construction closed with U-01, the only unit, on `main` at `b0766bc`. Operations is permanently skipped.
+- **Open observation** — [Cheer timing](construction/build-and-test/build-and-test-summary.md#open-gameplay-limitation) changed placement in only 0.96% of matched groups, below the 5% investigation threshold. The team accepted the existing gameplay values.
 - **Last completed Inception stage** — Units Generation, approved by Group 22 on November 24, 2026.
-- **Latest area review** — Race and Session received individual approval on December 15, followed by [GitHub approval](https://github.com/WangHaoran19199/Group22-CourseProject-INFO5940-FA26/pull/4#pullrequestreview-6354141701) and merge. See [handoff](audit.md#commentary-and-audio-handoff).
-- **Latest team Construction review** — Ken confirmed team agreement for PR #4. The review leaves Cheer tuning for follow-up.
+- **Latest area review** — The team accepted the PR #5 correction in [Question 3](construction/plans/pr5-follow-up-code-review-questions.md#question-3), answer B. The follow-up commit is `8632019`.
+- **Latest pull request review** — The team reported both [PR #5 checks](https://github.com/WangHaoran19199/Group22-CourseProject-INFO5940-FA26/pull/5/checks) passed and informed the merge decision. Git confirms `feature/commentary-audio` merged into `main` at `b0766bc` with the same tree as `8632019`.
 - **Prior team Construction review** — Group 22 approved the [PR #3 creation follow-up](construction/plans/pr3-follow-up-code-review-questions.md) on December 14. The [verification record](construction/u-01/code/pet-creation-summary.md#pr-3-follow-up-verification) reports 52 passing Vitest tests, type checking, build and local browser checks. Its Playwright run stopped at `spawn EPERM` before browser execution.
 - **Milestone review** — The [final A–E check](audit.md#final-milestone-check) is complete. Group 22 approved Inception and authorized publication to GitHub. Canvas submission is a separate team action.
 
@@ -31,7 +32,7 @@
 ## User Stories
 
 - **Assessment** — [Execute User Stories](inception/plans/user-stories-assessment.md) for the player-facing creation, racing, and narration journeys.
-- **Planning** — The team approved the [plan](inception/plans/story-generation-plan.md) on November 24, 2026, selecting player-journey organization and one casual-player persona across five creation situations. Design parameters and runtime checks remain open.
+- **Planning** — The team approved the [plan](inception/plans/story-generation-plan.md) on November 24, 2026, selecting player-journey organization and one casual-player persona across five creation situations. The [December 17 documentation review](inception/plans/inception-documentation-review.md) traces accepted design decisions and remaining evidence limits back to Inception.
 - **Generation** — The [14 user stories](inception/user-stories/stories.md) cover six parts of a round and map to [one casual-player persona](inception/user-stories/personas.md). Each story has observable acceptance criteria. The requirement index covers FR-01 through FR-09 and NFR-01 through NFR-06.
 - **Artifact approval** — Group 22 approved the stories and persona on November 24, 2026, and authorized Workflow Planning. See the [audit record](audit.md#user-stories--artifact-approval).
 
@@ -39,7 +40,7 @@
 
 The [approved execution plan and workflow diagram](inception/plans/execution-plan.md#workflow-visualization) cover 14 named stages. All six selected Inception stages are complete. Group 22 approved the three Units Generation artifacts. Reverse Engineering was skipped for the greenfield project.
 
-The approved Construction forecast selects Functional Design, NFR Requirements, NFR Design, Code Generation, and Build and Test. It skips Infrastructure Design because the approved local runtime needs no provisioned environment. Operations is a v1.0.1 placeholder. The November milestone stopped after explicit Units Generation approval and a rubric check. The team reports that it authorized the start of Construction on December 3, 2026. See the [December 10 reconciliation entry](audit.md#construction-reconciliation--team-scope-and-historical-clarification).
+The approved Construction forecast selects Functional Design, NFR Requirements, NFR Design, Code Generation, and Build and Test. It skips Infrastructure Design because the approved local runtime needs no provisioned environment. On December 17 the team designated Build and Test as the final stage. Stop after review and do not open Operations. The November milestone stopped after explicit Units Generation approval and a rubric check. The team reports that it authorized the start of Construction on December 3, 2026. See the [December 10 reconciliation entry](audit.md#construction-reconciliation--team-scope-and-historical-clarification).
 
 ## Extension Configuration
 
@@ -79,7 +80,7 @@ The approved Construction forecast selects Functional Design, NFR Requirements, 
   - [x] Generate and check the unit definition, dependency matrix, and story map
   - [x] Obtain explicit team approval of the unit artifacts
 
-### Construction in progress
+### Construction complete
 
 - [x] Record the team's December 3 kickoff authorization and the December 5 proposal history.
 - [x] Copy the original pet-creation activity into the shared audit. Keep the source area log.
@@ -89,9 +90,9 @@ The approved Construction forecast selects Functional Design, NFR Requirements, 
 - [x] Approve the affected-file plan before generating code.
 - [x] Run the approved plan and record [verification results](construction/u-01/code/pet-creation-summary.md#amendment-verification).
 - [x] Record the team's [code review of the amended slice](construction/plans/u-01-pet-creation-code-review-questions.md).
-- [ ] Complete the applicable stages across U-01.
+- [x] Complete the applicable per-unit design and Code Generation stages across U-01 (14 stories).
 - Infrastructure Design is skipped by the execution plan for the local deployment.
-- [ ] Build and Test after U-01 implementation is complete.
+- [x] Complete [Build and Test](construction/build-and-test/build-and-test-summary.md) and record final team review. End the workflow here.
 
 ### PR #3 follow-up
 
@@ -169,7 +170,15 @@ The approved Construction forecast selects Functional Design, NFR Requirements, 
 - [x] Address review A. The [local retry](construction/u-01/code/commentary-summary.md#pr-5-verification-retry) passed all 32 Chrome tests, including both viewports, all 132 Vitest tests, type checking and the production build.
 - [x] Record [Question 2](construction/plans/pr5-follow-up-code-review-questions.md#question-2). Review A reports a missing final Cheer sentence during recap playback.
 - [x] Correct recap playback under US-10 and US-12, record [verification and limitations](construction/u-01/code/commentary-summary.md#pr-5-recap-playback-correction) and return for [Question 3](construction/plans/pr5-follow-up-code-review-questions.md#question-3).
-- [ ] Make one local patch commit after acceptance. Leave publication and merging to the team.
+- [x] Record acceptance, patch `8632019`, team-reported CI passes and [PR #5](https://github.com/WangHaoran19199/Group22-CourseProject-INFO5940-FA26/pull/5) merge at `b0766bc`.
+
+### Build and Test · final stage
+
+- [x] Reconcile all 14 stories, three merged areas and the single unit with the approved map.
+- [x] Prepare [build](construction/build-and-test/build-instructions.md), [unit and property](construction/build-and-test/unit-test-instructions.md), [integration](construction/build-and-test/integration-test-instructions.md) and [performance](construction/build-and-test/performance-test-instructions.md) instructions.
+- [x] Record local build, seeded tests, HTTP checks, two mock browser rounds, balance results, local launch limits and team-reported CI in the [summary](construction/build-and-test/build-and-test-summary.md).
+- [x] Record the [presentation-device pass and final approval B](construction/plans/build-and-test-review-questions.md), including live OpenAI access, microphone permission, performance and limits of the qualitative report.
+- Operations is permanently skipped by team decision. End the workflow at Build and Test.
 
 ## Handoff for the next context
 
@@ -179,6 +188,6 @@ The team selected [option A](construction/plans/pr2-pet-creation-review-question
 
 **Code Generation Part 2** — Step 16 is complete for Race and Session. [Individual approval B](audit.md#race-and-session-individual-code-review-approval) closed the event-order correction. Keep the current gameplay parameters unchanged. The [correction verification](construction/u-01/code/race-session-summary.md#cheer-at-a-habit-boundary) covers identical event and mock output, 89 passing Vitest checks, a final 28/28 Chrome pass after two initial failures before simulation and unchanged 100- and 500-seed comparisons. The [timing and balance findings](construction/u-01/code/race-session-summary.md#interpretation) require review before changing provisional parameters. The first profile included a long frame. Exact live visible ranking latency, the presentation setup and the cause of the two early browser failures remain unconfirmed. The first [PR quality run](https://github.com/WangHaoran19199/Group22-CourseProject-INFO5940-FA26/actions/runs/49488898281) passed after module approval. The [subsequent delivery authorization](audit.md#race-and-session-pull-request-authorization) covers a commit, a push to the feature branch and a non-draft pull request to main. That authorization was limited to PR delivery. The subsequent review and merge are recorded above.
 
-**Current handoff** — The user reports the [missing final sentence](construction/u-01/code/commentary-summary.md#pr-5-recap-playback-correction) resolved. The corrected patch passed 138 Vitest tests, type checking and production build. The 32-test Chrome pass preceded the correction. The rerun stopped at browser launch. Record [Question 3](construction/plans/pr5-follow-up-code-review-questions.md#question-3) before the local commit. Hosted checks on 6837f10 cover only the earlier revision. Follow the [demo checklist](../DEVELOPMENT.md#pr-5-demo-checks) for real audio, visible timing, model access, latency, cost and later hosted checks. Retain prior Race and Session limits. No paid calls or whole-unit verification yet.
+**Final handoff** — The [Build and Test summary](construction/build-and-test/build-and-test-summary.md) records the accepted results, evidence limits and open Cheer timing observation. Earlier checks describe their specific revisions. There is no next stage.
 
 Keep application code in the repository and AI-DLC documentation under `aidlc-docs/`. Use repository-relative paths and redact personal machine paths from audit quotes.

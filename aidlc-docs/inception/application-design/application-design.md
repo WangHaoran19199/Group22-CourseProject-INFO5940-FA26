@@ -1,6 +1,8 @@
 # Draw & Dash application design
 
-**Approved by Group 22 on November 24, 2026 · AI-DLC v1.0.1 Inception.** The team approved the [design plan](../plans/application-design-plan.md), including direct edits to the pet card (1A) and bundled examples containing source input and an editable draft (2A). This design connects those decisions to a complete round for [Sam, the casual player](../user-stories/personas.md#p-01).
+**Original design approved by Group 22 on November 24, 2026 · AI-DLC v1.0.1 Inception.** The team approved the [design plan](../plans/application-design-plan.md), including direct edits to the pet card (1A) and bundled examples containing source input and an editable draft (2A). This design connects those decisions to a complete round for [Sam, the casual player](../user-stories/personas.md#p-01).
+
+**December 17 review.** The [Construction guide](../../construction/README.md) identifies the three areas within U-01. The contracts and checks below reflect the merged implementation, including the [PR #3 amendments](../requirements/pr3-follow-up-requirements.md).
 
 ## A round from sketch to recap
 
@@ -18,36 +20,36 @@ At the finish, Sam sees the engine’s ranking immediately. An AI recap can then
 | Game session (Session) | Session phase, active race ID and confirmed pet | Dispatches edit and race actions. Supplies the same ordered engine update to UI and Commentary. Publishes results before the recap completes. |
 | Pet creation and review (Pet) | Draft revision, conflicts, validated card, and artwork source | Returns the confirmed card and sprite together. Existing artwork can be reused for replay and habit-only changes. |
 | Race engine (Engine) | Timed inputs, sequential habits, movement, events, and finish order | Returns read-only snapshots, ordered new events and the completed race record. The same inputs and seed, if used, must reproduce the result. |
-| Race commentary (Commentary) | Event-to-caption matching, live request selection, speech eligibility, recap | Prepares the opening and routine lines, requests selected highlights, and checks freshness before display and again before queued playback. |
-| Browser speech (Speech) | Device voice availability and active utterance | Accepts a single line or cancellation and reports completion. Commentary keeps at most one pending highlight. |
+| Race commentary (Commentary) | Event selection, phrase choices, captions and recap | Derives permitted cues from race facts and checks freshness before display and speech. |
+| Browser speech (Speech) | Device voice status, one active job and one waiting highlight | Speaks eligible calls. Cancels the full job on mute, including any remaining recap sentences. |
 | Local AI API (API) | Validation, provider credentials, model calls and safe errors | Six operations cover transcription, interpretation, sprite generation, opening and routine lines, live highlights, and recap. |
 
-Session progresses through creation, review, race preparation, racing, and results. A required operation failure in the active session identifies the step and offers restart. Request results carry the identity of their session and draft revision or race. Restart invalidates that identity before returning to creation. Replay retires only the old race and preserves the confirmed pet. These identities keep a late completion from replacing a card, announcing a past overtake, or ending a new round.
+Session takes the confirmed pet from Ready through preparation, countdown, racing and results. The browser associates each request with its draft or race and rejects late work. Back returns to Ready, replay creates a fresh race with the same pet, and Restart clears the session.
 
 ## Realtime commentary
 
-The opening and routine calls are generated before racing. A matching routine caption appears immediately and is spoken when the narrator is free. A live call is eligible only for a selected event that still describes the active race. It may be spoken during the race, even if a different routine line played earlier. Keep one live request in flight and suppress duplicate submissions. Keep at most one spoken line active and one pending highlight. These are separate limits. A newer or more important highlight can replace the pending one.
+During preparation the model selects compatible phrases from a fixed vocabulary. The browser shows the opening at countdown and matches routine captions to logged events. Only a pass into first involving the player from two seconds onward can trigger a live highlight. A change of leader or an event age over three seconds invalidates it. The [service sequence](services.md#select-display-and-speak-commentary) distinguishes the single live request from the single waiting spoken highlight.
 
 If Sam mutes while the dog dips toward the snack, active speech and queued audio stop immediately. Racers and captions continue. Unmute starts with the next eligible line. A missing device voice leaves sound status and captions visible. Finish clears in-race chatter before the recap is offered for speech.
 
 ## Traceability and review scenarios
 
-The IDs below follow the [approved stories](../user-stories/stories.md) and [requirements](../requirements/requirements.md). Each row identifies where the team can inspect a design decision and what a later test should observe.
+The IDs below follow the [approved stories](../user-stories/stories.md) and [requirements](../requirements/requirements.md). Each row identifies where the team can inspect a design decision and what a test should observe.
 
 | Story | Outcome | Principal components | Requirements | Review scenario |
 |---|---|---|---|---|
-| US-01 | Create or select an example | UI, Pet | FR-01, NFR-03, NFR-04, NFR-06 | Erase one stroke, clear the canvas, and combine remaining inputs. Load a bundled source and editable draft into the common review screen. |
+| US-01 | Create or select an example | UI, Pet | FR-01, NFR-03, NFR-04, NFR-06 | Compare Undo, eraser and Clear Canvas. An example opens with editable source and draft. Reinterpret only when the source changes. |
 | US-02 | Speak and correct a transcript | UI, Pet, API | FR-01, NFR-04, NFR-05, NFR-06 | Record on demand, release tracks, edit a misheard word, and interpret the reviewed transcript alone or with other inputs. |
-| US-03 | Review and resolve conflict | Pet, API | FR-02, FR-05, NFR-04, NFR-06 | Decorative wings stay visible. The resolved choice controls behavior. Direct corrections trigger no additional interpretation call. |
+| US-03 | Review and resolve conflict | Pet, API | FR-02, FR-05, FR-09, NFR-04, NFR-06 | Decorative wings stay visible. Edit the card locally. A failed interpretation keeps the source for retry with Create pet. |
 | US-04 | Keep original artwork | Pet, UI | FR-03, FR-05, NFR-06 | Draw a distinctive wing, then change a habit. The same sketch remains the animated static sprite. |
-| US-05 | Generate a described racer | Pet, API | FR-01, FR-03, NFR-05, NFR-06 | Confirm a text-only or voice-only description. Generate a hand-drawn-style sprite from that appearance and reuse it on a habit-only change. |
+| US-05 | Generate a described racer | Pet, API | FR-01, FR-03, FR-09, NFR-05, NFR-06 | Reuse artwork for habit edits. After image failure, retain the edited card for retry with Confirm pet. |
 | US-06 | See autonomous habits | Engine, UI | FR-04, FR-05, NFR-01, NFR-03, NFR-06 | Three pets use the same rules on the fixed course. Observe a snack pause, then a still-eligible chase. A pet with no habits also finishes. |
-| US-07 | Cheer at most once | Session, Engine | FR-04, NFR-01, NFR-06 | Record the first valid timed cheer. Repeated input cannot grant another. A round with no cheer still reaches the result. |
-| US-08 | Follow opening and routine calls | Commentary, API, Speech | FR-06, FR-07, NFR-02, NFR-05 | Prepare the opening and routine lines before racing. Display the snack line only on a matching logged event. |
+| US-07 | Cheer at most once | Session, Engine | FR-04, NFR-01, NFR-06 | Queue a valid Cheer behind a habit. Distinguish acceptance from a boost. Repeated input cannot grant another. A round with no cheer still reaches the result. |
+| US-08 | Follow opening and routine calls | Commentary, API, Speech | FR-06, FR-07, NFR-02, NFR-05 | Show the opening once at countdown after artwork and lines are ready. Display the snack line only on a matching logged event. |
 | US-09 | Follow live highlights | Engine, Commentary, API | FR-06, NFR-01, NFR-02, NFR-05 | Hold an overtake call until the lead reverses. Discard the obsolete line while the race and cheer control continue. |
 | US-10 | Hear and mute during the race | Commentary, Speech, UI | FR-06, FR-07, FR-09, NFR-02, NFR-06 | Hear the snack call while the dog dips. Mute mid-line and verify racers and text continue. With no voice, show captions and sound status. |
 | US-11 | See the official result | Engine, Session, UI | FR-04, FR-08, NFR-01, NFR-02, NFR-06 | Show the three finishers in engine order immediately. A pending live response or recap cannot change or delay the ranking. |
-| US-12 | Understand the recap | Commentary, API, Speech | FR-07, FR-08, NFR-01, NFR-05 | Use the final log to explain a recorded pass during the pause. Display the recap and speak it if enabled and available. |
+| US-12 | Understand the recap | Commentary, API, Speech | FR-07, FR-08, NFR-01, NFR-05 | Use the final log to explain a recorded pass during the pause. With no player pass, check a recorded player habit when available. Verify the final spoken sentence. |
 | US-13 | Replay the confirmed pet | Session, Engine, Commentary | FR-03, FR-04, FR-07, FR-08, NFR-02, NFR-05, NFR-06 | Retain card and sprite. A new race identity starts with an empty log and a fresh cheer. Old text and speech are ineligible. |
 | US-14 | Restart after failure | Session, Pet, Commentary, API | FR-09, NFR-02, NFR-04, NFR-06 | Fail a required sprite request. Identify the step, restart, select the example, and discard any late completion from the old session. |
 
@@ -55,9 +57,9 @@ The IDs below follow the [approved stories](../user-stories/stories.md) and [req
 
 The selected runtime is vanilla TypeScript with Vite and HTML5 Canvas in the browser, backed by Node.js, npm, and a loopback Express server. Show which inputs will be sent to OpenAI before submission, including a clip before transcription. Keep API credentials server-side, enforce media types and limits, validate model data, and display generated text as plain text. Keep submissions in session memory. Log usage counts and error categories only as needed, excluding player content and generated output. Request `store: false` for Responses calls. Local cleanup and provider retention have separate scopes.
 
-The $20 budget includes $5 reserved for rehearsal and the demo. Bundle the computer racers, skip initial interpretation for prepared examples, generate a sprite only when needed, and reuse it for the same confirmed appearance. Use mocks for routine development. Vitest examples and partial fast-check properties cover the pure engine and data transformations. Playwright exercises the player journeys with mocked provider and speech boundaries. Tests of model access, latency, actual spend, microphone capture and audible speech on the demo laptop are still pending. Resiliency and Security Baselines are off. The approved privacy and error requirements apply.
+The $20 budget includes $5 reserved for rehearsal and the demo. Bundle the computer racers, skip initial interpretation for prepared examples, generate a sprite only when needed, and reuse it for the same confirmed appearance. Use mocks for routine development. Vitest examples and partial fast-check properties cover the pure engine and data transformations. Playwright exercises the player journeys with mocked provider and speech boundaries. The [team rehearsal report](../../construction/plans/build-and-test-review-questions.md#rehearsal-evidence) covers live access, microphone permission and perceived performance. Exact timings and costs remain unreported. Resiliency and Security Baselines are off. The approved privacy and error requirements apply.
 
-**Deferred to later design or rehearsal.** Tune habit tie-breaks, effect sizes and durations, cheer timing during a pause, highlight selection and freshness, the finish cutoff, and input limits. The approved budget and speech behavior already constrain these choices. Extra courses and same-device multiplayer remain optional after the core demo. Online multiplayer, accounts, a pet database, persistent care or training, an AI race director, hosted speech generation, and per-pet skeletal or video animation are outside the MVP.
+**Scope and tuning.** The [requirements](../requirements/requirements.md#scope-boundaries-and-open-decisions) distinguish implemented rules from open balance observations. Extra courses and same-device multiplayer remain optional after the core demo. Online multiplayer, accounts, a pet database, persistent care or training, an AI race director, hosted speech generation, and per-pet skeletal or video animation are outside the MVP.
 
 ## Supporting artifacts
 

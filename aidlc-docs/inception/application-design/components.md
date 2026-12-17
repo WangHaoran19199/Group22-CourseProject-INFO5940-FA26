@@ -1,6 +1,6 @@
 # Components
 
-**Application Design · approved by Group 22 on November 24, 2026.** Draw & Dash runs in one browser with one loopback Express server. These are responsibilities within that application. Units Generation will determine how to divide implementation work.
+**Application Design · approved by Group 22 on November 24, 2026.** Draw & Dash runs in one browser with one loopback Express server. These are responsibilities within that application. The [unit definition](unit-of-work.md) maps them to one unit with three team leads.
 
 | ID | Component | Runs in | Owns | Public boundary |
 |---|---|---|---|---|
@@ -8,8 +8,8 @@
 | Session | Game session | Browser | Owns the current phase, session identity, active race identity, confirmed pet and artwork, and pending timed player input. Coordinates creation, start, finish, replay, and restart. Publishes a read-only screen view. | Accepts UI intents, starts pet and commentary operations, and advances the engine. Delivers the same ordered race update to rendering and commentary. |
 | Pet | Pet creation and review | Browser | Owns the source inputs, draft revision, proposed card, clarification answers, and local edits. Validates the card before confirmation and chooses original, reusable, or generated artwork. Loads the bundled examples. | Provides draft and confirmation operations to Session. Uses the Local AI API for transcription, fresh interpretation, and required sprite generation. |
 | Engine | Race engine | Browser, pure TypeScript | Owns the authoritative race state, game clock, habit execution, consumed cheer, ordered event log, and official finish order. Advances all three racers under the same rules. | Accepts confirmed racers, the fixed course, timed inputs and a seed when needed. Returns read-only state and new events. Has no UI, audio, network, or model dependency. |
-| Commentary | Race commentary | Browser | Owns the prepared opening and routine lines, highlight requests, visible captions, mute preference, and one pending spoken highlight. Uses engine facts to decide whether a returned or queued line is still eligible. | Consumes race updates, requests AI text through the Local AI API, offers eligible lines to Browser speech, and reports caption, sound, and failure status to Session. |
-| Speech | Browser speech | Browser, device adapter | Owns the active browser utterance and its completion notification. Reports voice availability and cancels current speech on request. | Exposes availability, play, and cancel to Commentary. Uses browser speech synthesis. A fake adapter can complete a line on demand in a test. |
+| Commentary | Race commentary | Browser | Owns the prepared phrases, event references, highlight eligibility, captions and sound preference. | Derives cues and lane order from engine facts. Checks the returned choices, inserts names locally and supplies Speech with each line and its freshness check. |
+| Speech | Browser speech | Browser, device adapter | Manages one active playback job and at most one waiting highlight. A recap can contain several sentences. | Reports voice status, rechecks eligibility at playback and cancels on mute or retirement. Tests use simulated callbacks. |
 | API | Local AI API | Loopback Express server and its browser client contract | Owns validation at the HTTP boundary, server-only provider credentials, model calls, and operation-specific failures. Checks output before returning it. Each request carries the input needed for that operation. | One browser-facing contract serves Pet and Commentary. Express calls OpenAI for text, image, or transcription. Routine tests can supply mock results through the same contract. |
 
 ## Ownership through a round
@@ -21,6 +21,6 @@
 
 ## External boundaries
 
-Only API contacts OpenAI. The browser sends selected creation inputs after disclosure. During racing, the commentary request carries relevant pet descriptors and engine facts. It needs neither the raw microphone clip nor the original drawing. Speech is a device capability. With no usable voice, UI displays the sound status and captions. Runtime access, quality, timing, and audible playback still need rehearsal.
+Only the local API contacts OpenAI. Pet requests can use disclosed creation inputs. Commentary sends [cue identifiers and lane facts](component-methods.md#api), keeping names, media, free text and the full log local. Browser speech can fail independently of captions. See the [presentation-device report](../../construction/plans/build-and-test-review-questions.md#rehearsal-evidence) for verification limits.
 
 [Component methods](component-methods.md) · [Services](services.md) · [Dependency matrix and data flow](component-dependency.md) · [Design overview](application-design.md)

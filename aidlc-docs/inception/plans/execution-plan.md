@@ -2,7 +2,7 @@
 
 **Status** — Group 22 approved the execution plan on November 24, 2026, and authorized Application Design. The [audit record](../../audit.md#workflow-planning--execution-plan-approved) records the team's decision.
 
-**Milestone boundary** — Complete Application Design and Units Generation, obtain explicit team approval of the units, then stop for the November 24 milestone check. Construction is a forecast for the December 16 final project and requires separate authorization.
+**Project boundary · December 17, 2026** — The November 24 milestone ended with approval of the units. The team subsequently authorized Construction. After merging U-01, Group 22 designated [Build and Test](../../construction/build-and-test/build-and-test-summary.md) as the final stage and permanently skipped Operations. End the workflow after final review.
 
 ## Scope and impact
 
@@ -33,7 +33,7 @@ Rollback complexity is low for local, session-only changes. Test complexity is m
 
 ## Workflow visualization
 
-Solid arrows show the planned stage order. Dotted branches identify skips, the milestone authorization boundary, and the Operations placeholder. The tables below give the same decisions in text. Construction design and generation apply per relevant unit, followed by integrated Build and Test.
+Solid arrows show stage order. Dotted branches identify skips and the milestone authorization boundary. The tables below give the same decisions in text. Construction design and generation apply to U-01, followed by integrated Build and Test and final review.
 
 ```mermaid
 flowchart TD
@@ -47,19 +47,16 @@ flowchart TD
         AD["Application Design · COMPLETE"]
         UG["Units Generation · COMPLETE"]
     end
-    subgraph CON["Construction – later authorization"]
+    subgraph CON["Construction"]
         FD["Functional Design · EXECUTE"]
         NFRR["NFR Requirements · EXECUTE"]
         NFRD["NFR Design · EXECUTE"]
         ID["Infrastructure Design · SKIP"]
         CG["Code Generation · EXECUTE"]
-        BT["Build and Test · EXECUTE"]
-    end
-    subgraph OPE["Operations"]
-        OPS["Operations · PLACEHOLDER"]
+        BT["Build and Test · FINAL STAGE"]
     end
     Stop(["Milestone stop · approve units and check rubric A–E"])
-    Demo(["December 16 demo"])
+    Done(["End after team review"])
     Start --> WD
     WD -.-> RE
     WD --> RA
@@ -74,25 +71,23 @@ flowchart TD
     NFRD -.-> ID
     NFRD --> CG
     CG --> BT
-    BT --> Demo
-    Demo -.-> OPS
+    BT --> Done
     classDef always fill:#4CAF50,stroke:#1B5E20,stroke-width:3px,color:#fff
     class WD,RA,US,WP,AD,UG,CG,BT always
     classDef conditional fill:#FFA726,stroke:#E65100,stroke-width:3px,stroke-dasharray:5 5,color:#000
     class FD,NFRR,NFRD conditional
     classDef skipped fill:#BDBDBD,stroke:#424242,stroke-width:2px,stroke-dasharray:5 5,color:#000
-    class RE,ID,OPS skipped
+    class RE,ID skipped
     classDef boundary fill:#CE93D8,stroke:#6A1B9A,stroke-width:3px,color:#000
-    class Start,Stop,Demo boundary
+    class Start,Stop,Done boundary
     style INC fill:#BBDEFB,stroke:#1565C0
     style CON fill:#C8E6C9,stroke:#2E7D32
-    style OPE fill:#FFF59D,stroke:#F9A825
     linkStyle default stroke:#333,stroke-width:2px
 ```
 
 ## Stage decisions
 
-The lifecycle has 14 named stages including the Operations placeholder. Across both milestones, 11 are selected for execution, two are skipped, and one is a placeholder. All six selected Inception stages are complete through Units Generation. The five selected Construction stages are prospective.
+Of 14 named stages, all 11 selected stages are complete and three were skipped. Group 22 [accepted the final Build and Test results](../../construction/plans/build-and-test-review-questions.md#question-1) on December 17, 2026. The workflow is closed.
 
 ### Inception for November 24
 
@@ -106,7 +101,7 @@ The lifecycle has 14 named stages including the Operations placeholder. Across b
 | Application Design | COMPLETE | Group 22 approved the component responsibilities, methods, services, dependencies, and consolidated design. |
 | Units Generation | COMPLETE | Group 22 approved the definition, dependencies, and 14-story map for the single game unit. The milestone stops here. |
 
-### Construction forecast for December 16
+### Construction for U-01
 
 | Stage | Decision | Reason |
 |---|---|---|
@@ -115,13 +110,13 @@ The lifecycle has 14 named stages including the Operations placeholder. Across b
 | NFR Design | EXECUTE | Describe how those units will discard obsolete responses, protect submitted content, bound API use, and reproduce race results. |
 | Infrastructure Design | SKIP | One laptop runs the browser and a loopback Express server. The technical environment already defines hosting, credentials, and the provider boundary. |
 | Code Generation | EXECUTE | Use the approved per-unit plans for implementation and tests, with mocks for routine work. |
-| Build and Test | EXECUTE | Integrate the units, run the browser journeys, and rehearse a complete round on the demo laptop within the reserved budget. |
+| Build and Test | COMPLETE | Group 22 accepted the [verification results and limitations](../../construction/build-and-test/build-and-test-summary.md) after testing on the presentation device. |
 
 ### Operations
 
 | Stage | Decision | Reason |
 |---|---|---|
-| Operations | PLACEHOLDER | AI-DLC v1.0.1 reserves this phase for future work. The course requires Inception and, for the final project, Construction. |
+| Operations | SKIP | Permanently excluded by Group 22 on December 17. Do not start this phase. |
 
 ## Deliverables, timing, and review gates
 
@@ -195,7 +190,7 @@ flowchart TD
 | NFR Requirements, NFR Design, Infrastructure Design | Skip for this amendment. Existing privacy, local runtime, and test constraints apply. |
 | Code Generation | Execute at minimal depth. Prepare and approve the affected-file plan, implement both changes, verify the branch, and obtain code review approval. |
 | Build and Test | Run branch checks during Code Generation. Execute the full stage once U-01 is implemented. |
-| Operations | Placeholder in the current workflow. |
+| Operations | Permanently skipped by the December 17 team decision. |
 
 **Estimated effort** — One short implementation and verification pass after approvals. The branch checks provide the evidence for review of both fixes.
 

@@ -2932,3 +2932,121 @@ just to be sure, Issue 4 — Some race recaps provide very little actual analysi
 **Context**: [Question 3](construction/plans/pr5-follow-up-code-review-questions.md#question-3) retains both preceding review answers. Updated demo step 3, the verification report, plan and state. No change to FR-06–09, NFR-01–02, NFR-05–06 or US-08–10 and US-12. No further coding blocker identified. Drafted the commit message and PR reply for the user. Include both new review files, obtain final acceptance and verify quality and Chrome CI on the published revision before merging. No staging, commit, push, PR comment, merge or paid request.
 
 ---
+
+## Construction · U-01 resumption and project boundary
+
+**Timestamp**: 2026-12-17T01:34:12Z
+
+**User Input**: "using AI-DLC, let us try to push the project forward to the next phase. some items for your information or to consider: 1. please see if all units in the construction phase are done and if we are ready to conclude that phase. 2. FYI, the previous branch feature/commentary-audio and its PR#5 into main were merged, its CI runs returned both passes which helped the team make the decision to merge. please record this in any relevant record if necessary. 3. the team has decided, in case this is different from your understanding, that the next phase in this AI-DLC workflow is to be Build and Test, not Operations. We have decided to skip the Operations phase for this project and will never move into it so you must stop before beginning that phase."
+
+**AI Response**: Welcome back to Draw & Dash. Check the merged unit against the plans and acceptance criteria, reconcile PR #5 and prepare whole-unit Build and Test. Stop before Operations.
+
+**Context**: Resumed the existing greenfield TypeScript/npm project on clean main at b0766bc. No new Inception or reverse engineering. Security and Resiliency baselines skipped as disabled. Partial property testing applies. The team selected Build and Test as the final stage, with Operations permanently skipped. This workflow decision leaves requirements and user stories unchanged.
+
+---
+
+## Construction · PR #5 acceptance and Build and Test entry
+
+**Timestamp**: 2026-12-17T01:39:46Z
+
+**Recovered team input**: "[Answer]: B"
+
+**AI Response**: The [third answer](construction/plans/pr5-follow-up-code-review-questions.md#question-3) accepts the corrected patch and carries demo checks into Build and Test. Git shows one follow-up commit 8632019 after 6837f10 and merge b0766bc with parents 2b9d536 and 8632019. The merge has the same tree as the reviewed branch tip. The team reports that both PR jobs passed and helped inform the merge. These are separate from the earlier results on 6837f10.
+
+**Context**: The approved map assigns all 14 stories to U-01 across Pet creation (5), Race and Session (5) and Commentary and Audio (4). The deferred Ready transition is implemented. Reconciled the last delivery checkboxes and entered the final Construction stage. No new unit, product change or requirements or story revision. The build passed and all 138 tests passed with threads. Local Playwright launch was blocked. Check the built game with mock Express, HTTP requests, race simulations and a separate browser walkthrough.
+
+---
+
+## Construction · Build and Test verification and final review request
+
+**Timestamp**: 2026-12-17T01:43:41Z
+
+**AI Response**: Implementation of U-01 is complete. Build and Test has started as the final stage. The production build, type check, all 138 seeded Vitest checks, minimized property replay and 15 mock HTTP checks passed. Two muted browser rounds on the built game verified the Ready transition, immediate and queued Cheer, combined snack caption, standings, recap, replay and restart. The 100- and 500-seed reruns reproduced the earlier balance observation. Changing Cheer timing affected 53 of 5,500 expanded groups. No tuning.
+
+**Build Status**: Passed with installed dependencies, Node 24.22.3 and npm 10.9.4. Local default process workers and tsx helper hit spawn EPERM. Used Vitest threads and Node TypeScript transformation for direct module checks.
+
+**Test Status**: Offline evidence recorded in the [summary](construction/build-and-test/build-and-test-summary.md). Local Playwright discovered 32 cases but launch was blocked. Hosted results are team-reported. Device playback, microphone, visible timing, standard startup and authorized provider access, quality, latency and cost remain open. No paid calls.
+
+**Files Generated**: Under construction/build-and-test/ added build-instructions.md, unit-test-instructions.md, integration-test-instructions.md, performance-test-instructions.md and build-and-test-summary.md. Added [the final review record](construction/plans/build-and-test-review-questions.md). Updated shared state, plan, diagram, index and PR #5 delivery history. Checked Markdown, local paths, diagram references, PowerShell syntax and Git whitespace.
+
+**Approval prompt**: "After reviewing the evidence and any remaining limitations, what is the team's decision on the final Build and Test stage?"
+
+**Context**: Record outstanding evidence or explicitly accepted limits before final closure. Operations is permanently skipped. Partial PBT-08 compliant with seed 594022, shrinking, replay and PR CI. Other rules are advisory or outside this stage. Disabled Security and Resiliency baselines skipped. Checked the record changes against the approved requirements, creation addendum and user stories. No scope or acceptance criteria changes. No application edits, staging, commit, push or external communication.
+
+---
+
+## Construction · Build and Test final review
+
+**Timestamp**: 2026-12-17T02:32:28Z
+
+**User Input**: "the team has made an answer. in addition, the team ahs tested the app on the presentation device, all passed without noticeable issues including using the real OpenAI key, granting microphone access, frame rate and performance, etc. also, the team would like to ask that you document the noteworth finding "Changing Cheer timing affected placement in only **0.96%** of the expanded simulation groups, below the 5% investigation threshold.   " as an open observation and/or flaw for now, make sure it's documented clearly if this is not done already"
+
+**Team answer (Question 1)**: "[Answer]: B"
+
+**AI Response**: Read the [team decision](construction/plans/build-and-test-review-questions.md#question-1) and the presentation-device report. Record acceptance, distinguish the team's observations from instrumented measurements, and retain the Cheer timing finding as an open gameplay limitation. End the workflow at Build and Test.
+
+**Context**: Resumed on main at b0766bc. Security and Resiliency baselines skipped as disabled. Partial property testing applies. No new product behavior requested.
+
+---
+
+## Build and Test Stage · Construction closed
+
+**Timestamp**: 2026-12-17T02:34:06Z
+
+**AI Response**: Recorded Group 22's answer B and its successful presentation-device rehearsal, including live OpenAI access, microphone permission, frame rate and overall performance. The team observed no noticeable issues. No instrumented performance figures, per-operation latencies or actual charges were supplied. No measurements inferred. The [open gameplay limitation](construction/build-and-test/build-and-test-summary.md#open-gameplay-limitation) is also identified in the Race and Session record and shared state. Across matched trials, timing changed place in 53/5,500 groups (0.96%) against the 5% investigation threshold. Separately, at least one timed Cheer beat no Cheer in 1,229/5,500 groups (22.35%).
+
+**Build Status**: Accepted using the recorded build at b0766bc.
+
+**Test Status**: Accepted with evidence limits. The prior 138/138 Vitest and 15/15 HTTP checks stand. The local Playwright launch limitation remains recorded separately from team-reported hosted checks. PBT-08 compliant. Other rules are advisory or outside this stage. No additional paid calls or app tests in this documentation-only update.
+
+**Context**: Updated the review, summary, Race and Session record, Construction index, shared state and execution plan. Checked the approved FR-04 and US-07 criteria against the observation. Existing requirements, user stories and gameplay values are unchanged. Validated Markdown, local link targets and completion checkboxes. The final team review closes Construction. Operations is permanently skipped. No commit or push.
+
+---
+
+## Inception · Documentation review after final acceptance
+
+**Timestamp**: 2026-12-17T02:45:46Z
+
+**User Input**: "thank you. now let's revisit the inception phase to update any documentation if necessary. please review each unit’s final design files and propagate any changes back up the chain to requirements and user stories. please make a plan for how to do this step by step before executing.  these to keep in mind, remember that these are to be done only if you think they are necessary or worth doing: 1. See whether the `vision document` and `technical environment document` should be edited, do so only if the scope or technology changed.  2. for the construction phase although we only have one unit of work u-01, in practice we did it in 3 areas, each driven by a different team member: 1. pet Creation and Review, 2. race and session, 3. commentary and audio. please make sure this fact is documented and that any new readers/reviewers of the project can understand this, not bewildered as to what "u-01" means. also, for \aidlc-docs\construction ,currently that folder has subfolders u-01 and pet-creation, pet-creation is an area of u-01 so this layout can be bewildering. for now let's preserve this however, please document somewhere that the subfolder pet-creation/ retains audit files only for when that pet creation area was being build, those audit files have been moved/combined with the project-wide audit files so it's safe to ignore the subfolder, the subfolder is only preserved as a residue"
+
+**AI Response**: Resume the existing project for a documentation review only. First record a five-step [plan](inception/plans/inception-documentation-review.md). Inventory all three areas, compare final decisions with the implementation, trace differences upstream, update affected documents and validate the result.
+
+**Context**: Main at b0766bc with existing uncommitted Build and Test records. Preserve those changes, the pet archive and final acceptance. Resiliency and Security baselines skipped as disabled. Partial property testing remains configured. No new development workflow or Operations.
+
+---
+
+## Inception · Final design documentation review completed
+
+**Timestamp**: 2026-12-17T02:53:30Z
+
+**AI Response**: Completed the [five-step review](inception/plans/inception-documentation-review.md). Checked eight U-01 design and quality files, three area summaries, the approved amendments, implementation and verification evidence. Clarified one formal unit, three lead areas and the early pet folder in the [Construction guide](construction/README.md). The area plan identifies Wangxinzhu Zou. The implementation history and project records support Kelan Mao for Race and Session and Ken Li for Commentary and Audio. These are lead responsibilities, with shared team contributions. The original folder also contains a draft design and first code plan. All twelve December 5 area timestamps occur once in the shared audit.
+
+**Context**: Updated Inception records for Undo and creation retries, Ready and replay, queued Cheer, highlight eligibility, response limits, speech cancellation, recap evidence and the single commentary endpoint. Both design tables now map FR-09 to US-03 and US-05. The [requirements](inception/requirements/requirements.md) and [stories](inception/user-stories/stories.md) reflect previously accepted decisions. The open Cheer timing observation remains separate from acceptance. Scope, persona, technology and default models are unchanged. Retained the dated vision and technical environment and the original team answers. No new product decision required. Build and Test remains closed. Operations remains permanently skipped.
+
+**Validation**: All 14 stories have one assigned area. All 15 requirement IDs agree across story headers, the reverse index and both design tables. Checked 163 local references including 52 heading anchors, table structure, diagram endpoints, whitespace and archived audit timestamps. Documentation only. No application or test edits, live calls, commit or push. Partial PBT has no new implementation checks for this review.
+
+---
+
+## Final README review and delivery drafts
+
+**Timestamp**: 2026-12-17T02:55:59Z
+
+**User Input**: "thank you. please do a final check of the project README.md to see if the followings are in place and current, no need to change anything if you thing the current is good enough: 1. names and netids of each team member 2. coding agents and AI-DLC version used 3. An updated overview of the four areas from the milestone: the problem and the rationale for using LLMs, how LLMs are integrated in the product you built, the final scope, and how your team worked together 4. How to run the product: what to install, how to set up the LLM (for example, how to set up the OpenAI API key), any settings or keys a user needs to provide (without including real keys), and the commands to start the product and run the tests. 
+
+after doing this please draft a detailed and human-readable commit message and PR description for the work and changes to the repo we have done in this session. while we're on main now, I plan to bring the changes to a new branch and open a PR for it, please suggest a name for this new branch also."
+
+**AI Response**: Check the README against the roster, milestone topics, implementation and local commands. Limit changes to useful corrections, then draft a branch name, commit message and PR description for this session's documentation work.
+
+**Context**: Existing main at b0766bc with the accepted Build and Test records and Inception updates still uncommitted. Operations remains skipped. Security and Resiliency baselines remain disabled. Partial property testing remains configured.
+
+---
+
+## Final README review · Results and proposed PR
+
+**Timestamp**: 2026-12-17T02:58:00Z
+
+**AI Response**: All four requested topics are present. The five name and NetID pairs, coding agents and AI-DLC 1.0.1 match the committed README. Clarified the milestone headings, final scope, team workflow and two-attempt highlight limit. Separated browser mocks from the built Express app and documented how to confirm live mode, default port, optional commentary override and tests. Suggested docs/finalize-build-and-test and drafted a commit message and PR description covering final acceptance, the three areas, Inception updates, verification limits and open Cheer timing observation.
+
+**Context**: Verified the seven distinct npm commands, model identifiers, example settings, eight local links, heading rendering, roster consistency and ignored local environment file. All 27 pending files are Markdown. The sole Git whitespace finding is one trailing space preserved in the verbatim user prompt. No app tests repeated for these documentation edits. No new scope, technology, requirement or story changes from this README check. Branch creation, staging, commits, publication and PR creation remain with the user.
+
+---

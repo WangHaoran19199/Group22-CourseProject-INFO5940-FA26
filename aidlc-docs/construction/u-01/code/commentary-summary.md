@@ -1,5 +1,7 @@
 # U-01 · Commentary and Audio
 
+**Delivery · December 17, 2026** — [Question 3, answer B](../../plans/pr5-follow-up-code-review-questions.md#question-3) accepted the corrected follow-up. Commit `8632019` followed `6837f10`. The team reported both [PR #5 checks](https://github.com/WangHaoran19199/Group22-CourseProject-INFO5940-FA26/pull/5/checks) passed and helped inform the decision to merge `feature/commentary-audio` into `main`. Merge `b0766bc` retains the branch tip's tree. Earlier approval and CI notes below describe the revisions under review at the time. See [whole-unit verification](../../build-and-test/build-and-test-summary.md) for current results.
+
 ## Baseline
 
 On feature/commentary-audio from 2b9d536, type checking, 89 tests and build passed before implementation. Automated Chrome launch failed before browser checks. Keep the existing race contracts, gameplay, synthetic test double and timing rules.
