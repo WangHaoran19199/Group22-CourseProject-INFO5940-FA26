@@ -12,9 +12,10 @@ export function mount(app: HTMLElement, session: SessionPort, race: RaceScreen, 
   const editor = new PetCreationView({ session, mockMode });
   const sound = h('button', { type:'button', class:'btn btn-ghost sound', 'data-testid':'sound',
     onclick:()=>session.dispatch({kind:'sound',enabled:!session.read().commentary.sound}) });
+  const mode=h('span',{class:'mock-label'});
   const header = h('header',{class:'topbar'},h('span',{class:'logo',text:'Draw & Dash'}),
     mockMode && h('span',{class:'badge badge-sun',text:'Mock AI'}),
-    h('span',{class:'mock-label',text:'Mock commentary · simulated audio'}),sound);
+    mode,sound);
   app.replaceChildren(header, editor.root, race.root);
   let racing = false;
   let exiting = false;
@@ -52,6 +53,10 @@ export function mount(app: HTMLElement, session: SessionPort, race: RaceScreen, 
       if (!exiting) restart();
       return;
     }
+    const provider=s.commentary.mode==='mock'?'Mock commentary':s.commentary.mode==='live'?'AI commentary':'Commentary';
+    const audio=s.commentary.voice==='unavailable'?'Voice unavailable':mockMode?'simulated audio':'browser voice';
+    const status=provider+' · '+audio;
+    if(mode.textContent!==status) mode.textContent=status;
     const label = s.commentary.sound ? 'Mute' : 'Sound on';
     if (sound.textContent !== label) sound.textContent = label;
     editor.receive();

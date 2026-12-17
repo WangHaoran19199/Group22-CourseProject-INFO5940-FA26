@@ -7,14 +7,14 @@ import type { EditorAction } from '../../src/browser/session/ports';
 
 afterEach(() => { vi.clearAllTimers(); vi.useRealTimers(); });
 
-async function game(scenario: Scenario = {}, drawn = false) {
+async function game(scenario: Scenario = {}, drawn = false, loadArt=async():Promise<void>=>{}) {
   vi.useFakeTimers();
   const api = new MockPetApi(10);
   const commentary = new MockCommentary(scenario);
   const finish = vi.spyOn(commentary,'finish');
   let counter = 0;
   const session = new Session({ pet:new PetService(api,'test'), commentary, newId:()=>String(++counter),
-    newSeed:()=>counter, now:()=>Date.now(), loadArt:async()=>{} });
+    newSeed:()=>counter, now:()=>Date.now(), loadArt });
   const activation = session.read().activation;
   const edit = (action:EditorAction) => session.dispatch({ kind:'editor', action, activation, token:Symbol() });
   const start = () => session.dispatch({ kind:'start', activation:session.read().activation });
@@ -135,4 +135,37 @@ test('current recap failure preserves all official places', async () => {
   expect(session.read().record).toBe(record);
   expect(session.read().error?.operation).toBe('recap');
   session.dispatch({kind:'restart'});
+});
+
+test.each(['ready','failed','retired','timeout'])('opening waits for artwork (%s)',async outcome=>{
+  let resolve!:()=>void,reject!:(reason:Error)=>void;
+  const promise=new Promise<void>((yes,no)=>{resolve=yes;reject=no;});
+  const art={resolve,reject,promise};
+  const {session,start,commentary}=await game({},false,()=>art.promise);
+  start();
+  await vi.advanceTimersByTimeAsync(500);
+  expect(session.read().phase).toBe('preparing');
+  expect(commentary.read().captions).toEqual([]);
+  expect(commentary.read().voice).toBe('simulated');
+  if(outcome==='retired') session.dispatch({kind:'back'});
+  if(outcome==='timeout') await vi.advanceTimersByTimeAsync(15000);
+  if(outcome==='failed') art.reject(Error('decode failed'));
+  else art.resolve();
+  await vi.advanceTimersByTimeAsync(0);
+  if(outcome==='ready'){
+    expect(session.read().phase).toBe('countdown');
+    expect(session.read().commentary.voice).toBe('playing');
+    session.dispatch({kind:'visibility',hidden:true});
+    session.dispatch({kind:'visibility',hidden:false});
+    expect(session.read().commentary.captions[0]?.kind).toBe('opening');
+    expect(session.read().commentary.voice).toBe('simulated');
+    await vi.advanceTimersByTimeAsync(3000);
+    expect(session.read().phase).toBe('racing');
+    expect(session.read().commentary.captions).toEqual([]);
+  }else{
+    expect(commentary.read().captions).toEqual([]);
+    expect(commentary.read().voice).toBe('simulated');
+    if(outcome!=='retired') expect(session.read().error).toBeDefined();
+  }
+  session.dispatch({kind:'exit'});
 });

@@ -207,3 +207,23 @@ X) Other (please describe after [Answer]: tag below)
 ```text
 [Answer]: A
 ```
+
+## Commentary and Audio
+
+- [x] Review functional rules, evidence, deadlines and cost.
+- [x] Retain one local player and two opponents, Chrome and loopback Express.
+- [x] Confirm targets and stack before NFR Design.
+
+### Question 10
+A) Apply Session's 5 s progress and 15 s timeout to live required operations too. No automatic retry.
+B) Revisit the Session contract.
+X) Other (specify below).
+
+[Answer]: A — Team approved to preserve the existing user experience.
+
+### Question 11
+A) Verify with mocks first, check actual audio and paid access separately.
+B) Request a paid trial during development.
+X) Other (specify below).
+
+[Answer]: A — Team approved to preserve rehearsal funds.

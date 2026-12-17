@@ -63,3 +63,11 @@ For independent development, a controlled substitute for Commentary can return a
 | US-05 | Generate one static image from the confirmed appearance when an original drawing or matching artwork is unavailable. Match prior artwork by appearance to reuse it after habit-only changes. | The confirmation screen omits disclosure that edited appearance will be sent for image generation. |
 
 The `PetService` pairs `ConfirmedCard` with a sprite before the Ready screen receives it. The [amended behavior and verification](../code/pet-creation-summary.md#amendment-behavior) address the recorded review gaps. The semantics of “Remove the wings” and actual upload-format verification remain open design items beyond the six fixes selected in option A.
+
+## Commentary and Audio
+
+Proposed sequence for one round. Prepare the batch while Session loads art. Show the intro during countdown. On each update, consume new facts in sequence, then validate against the current standings. Match routine captions immediately. Start eligible highlights asynchronously. Keep captions independent of whether a voice is busy.
+
+Example: Biscuit loses first to Pepper at 9,100 ms. If Pepper holds first, a line arriving at 11,000 ms may display. If speech is busy until 12,101 ms, skip the audio. If Biscuit retakes first at 10,000 ms, discard the original claim even if Pepper later leads again. A CPU-only pass never spends a request.
+
+At the terminal update cancel live work and clear speech and race captions synchronously. Session displays all three places without awaiting the recap. Use the complete log for a short historical explanation. Restart or replay invalidates outstanding callbacks, even when the transport ignores cancellation. Replay keeps sound preference and resets both request slots.

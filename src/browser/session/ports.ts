@@ -17,18 +17,21 @@ export type CommentaryView = {
   raceId: string | null;
   captions: Caption[];
   sound: boolean;
-  voice: 'unavailable'|'simulated'|'playing';
+  mode?: 'live'|'mock';
+  voice: 'ready'|'unavailable'|'simulated'|'playing';
   error: OperationError | null;
 };
 export interface Commentary {
   prepare(brief: RaceBrief): Promise<Result<PreparedLines>>;
+  // Session releases the prepared opening once artwork and text are ready.
+  showOpening(raceId: string): void;
   observe(update: RaceUpdate): void;
   finish(record: FinishRecord): Promise<Result<Caption>>;
   setSound(enabled: boolean): void;
   clearRace(): void;
   read(): CommentaryView;
   subscribe(listener: () => void): () => void;
-  // Local mock visibility control, pending agreement with the Commentary lead.
+  // Suppress missed calls during background catch-up.
   hidden(value: boolean): void;
 }
 export type EditorAction =

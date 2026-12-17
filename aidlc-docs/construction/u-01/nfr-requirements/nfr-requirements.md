@@ -63,3 +63,14 @@ Report placement gains and losses, wins gained or lost, finish-time differences 
 | NFR-06 · Tests | Use examples and generated inputs for eligible creation rules. Exercise browser behavior, including failure and delayed responses. | The original suite has 40 unit tests and seven browser journeys. Focused browser probes cover defects absent from the suite. The amendment needs regression checks for the selected fixes. |
 
 Keep the existing budget and target device assumptions. Record measured results when they exist.
+
+## Commentary and Audio
+
+Targets for US-08–10 and US-12, not measured results.
+
+- NFR-01: zero obsolete claims across reversal, replay, visibility change and finish. Identical race input yields identical places with slow, failed or muted narration.
+- NFR-02: routine captions on the triggering update. Preserve the 100 ms visible feedback targets for Cheer and ranking. Discard highlights over 3,000 ms old. Show longer-wait feedback at 5 s and fail required operations at 15 s. A failed recap keeps all places.
+- NFR-02/03: one speaker and at most one pending highlight. Mute clears both immediately. Check readable captions and unavailable-voice status at 1280×720 and 1366×768. Verify playback on the demo laptop.
+- NFR-04: only public racer and race facts. Exclude drawings, transcripts, raw descriptions and secrets. Render plain text and record operational metadata only.
+- NFR-05: one opening batch, up to two optional live attempts (one in flight), one recap. No paid retries. Zero provider calls in mock mode. Retain the team’s $20 budget with $5 reserved.
+- NFR-06: examples, generated timing cases, fake transport/speech and browser journeys. Verify 1,999/2,000 and 3,000/3,001 ms boundaries, cue evidence, required failures and cancellation. Report unrun live tests separately.

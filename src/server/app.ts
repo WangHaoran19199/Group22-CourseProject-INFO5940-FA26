@@ -1,6 +1,5 @@
-// Express app factory. Each area mounts its router here; the commentary area
-// can add createCommentaryRouter(...) next to the pet router.
-
+import { createCommentaryRouter } from './commentary/routes';
+import type { Provider } from './commentary/provider';
 import express, { type ErrorRequestHandler } from 'express';
 import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -10,13 +9,15 @@ import type { PetProvider } from './pets/provider';
 
 export interface AppOptions {
   petProvider: PetProvider;
+  commentaryProvider?: Provider;
   /** Built frontend to serve (demo mode). */
   staticDir?: string;
 }
 
-export const createApp = ({ petProvider, staticDir }: AppOptions) => {
+export const createApp = ({ petProvider, staticDir, commentaryProvider }: AppOptions) => {
   const app = express();
   app.disable('x-powered-by');
+  app.use('/api/commentary',createCommentaryRouter(commentaryProvider));
   // Drawings and clips are capped at 2 MiB each; base64 adds about a third.
   app.use('/api', express.json({ limit: '6mb' }));
   app.use(createPetRouter(petProvider));

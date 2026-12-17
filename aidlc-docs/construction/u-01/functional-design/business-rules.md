@@ -81,3 +81,13 @@ No PBT properties identified for subjective scenery appeal or audible voice qual
 - Reuse submitted or matching artwork under the same rule as the original design. When confirmation will generate artwork, show the player that the confirmed appearance can be sent to OpenAI before the Confirm action.
 
 [December 10 decisions](../../plans/u-01-pet-creation-amendment-design-questions.md)
+
+## Commentary and Audio
+
+Proposed for review against FR-06 through FR-09 and [Q14–15](../../plans/u-01-functional-design-plan.md#commentary-and-audio).
+
+1. Prepare the introduction and all applicable routine lines together. Show the opening before Go. A cue only fires on its own event, once. A queued cheer acknowledges the input. Only boost-start means acceleration.
+2. A live candidate is a logged pass into first at or after 2,000 ms involving the player as passer or passed racer. Check both IDs against the event and verify the leader against the latest standings. Skip duplicate sequences, finished races and hidden-tab catch-up. One live request at once, two attempts per race, including failed attempts. Never wait for narration to advance play.
+3. At receipt, display and speech start, require the same active race, uninterrupted leadership and age at most 3,000 ms since the event. Losing and retaking first never revives an old call. Drop stale captions and pending speech. End an invalidated lead claim immediately. Skip missed optional highlights without an alert.
+4. A required opening failure prevents Go. A required recap failure leaves all places visible. Identify the failed step and offer Restart. Discard retired failures. No voice means visible captions with a status indicator.
+5. Engine places are final. Ground the recap in recorded events. Distinguish unused, accepted without a boost, clipped and complete boosts. Do not credit a win to a cheer without evidence or invent a counterfactual result.

@@ -43,6 +43,8 @@ An active effect references its start sequence. Use its habit ID or `cheer-boost
 
 ### Items for Commentary confirmation
 
+The original handoff follows. See the [Commentary proposal](#commentary-and-audio) for the proposed resolution.
+
 - Confirm the field names, fractional milliseconds, event kinds and routine keys, including the distinction between a queued cheer and acceleration. Include explicit cue references in highlight and recap claims.
 - Confirm that the latest standings supersede an older lead claim, that the terminal update retires live work, and that `finish` clears chatter synchronously before its asynchronous recap. Agree on the exact freshness and speech cutoffs with the Commentary lead.
 - Confirm the proposed handling of missed optional highlights. Preparation and recap remain required. Agree on safe error reporting through the view and on `clearRace` invalidating callbacks while preserving the replay sound preference.
@@ -130,3 +132,9 @@ This is synthetic documentation, independent of any provider, seed generator or 
 | `Result`, `OperationError` | Operations return either a value or a categorized error. User-facing errors use plain text. |
 
 The implementation proposes `snack-stop`, `chase-burst`, `post-scratch`, and `nap-slowdown` as the initial habit IDs. This reconstruction records the IDs used by PR #2. It assigns no race behavior and makes no contract change.
+
+## Commentary and Audio
+
+Proposed for review. Reuse the [mock exchange](#mock-exchange) as a cross-area test fixture. Its historical passes can inform recap even if ineligible for live calls. Retain the public RaceBrief, RaceUpdate and FinishRecord field names, IDs and fractional milliseconds. Sequence numbers order ties. Identify duplicate display names by lane. Keep seed, microphone input, drawing and keys out of the commentary exchange.
+
+A prepared cue belongs to one race. Address routine lines by racer ID, event kind and habit for habit starts, or queued flag for cheer acceptance. A boost has its own cue. Opening has empty refs. Routine and highlight captions carry the triggering sequence. Highlight facts include both racer IDs, the lead change and current standings. Recap claims cite finish sequences plus relevant habit, pass and boost sequences. A cue is invalid once its race is retired. Keep the existing visibility hook. Distinguish real speech ready/playing from simulated or unavailable audio.

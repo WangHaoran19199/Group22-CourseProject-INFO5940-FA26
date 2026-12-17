@@ -169,6 +169,7 @@ export class Session implements SessionPort {
   private problem(error: OperationError) {
     this.clearTimers();
     this.round?.abort();
+    this.deps.commentary.clearRace();
     this.deps.commentary.hidden(true);
     this.publish({ error, waiting:undefined, longWait:false });
   }
@@ -198,6 +199,7 @@ export class Session implements SessionPort {
       if (!response.ok) return this.problem(response.error);
       this.clearTimers();
       const go = this.deps.now()+3000;
+      commentary.showOpening(roster.setup.raceId);
       const tick = () => {
         const remaining = go - this.deps.now();
         if (remaining > 0) {

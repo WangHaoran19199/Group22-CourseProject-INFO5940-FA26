@@ -74,3 +74,11 @@ The following creation record describes the original PR #2 review. See the [late
 - PBT-09 is evidenced by fast-check configured with Vitest.
 
 [Extension decisions](../../../aidlc-state.md#extension-configuration) · [Unit test evidence](../../../../tests/unit/pet-validation.test.ts)
+
+## Commentary and Audio
+
+**US-08 and US-09 · Accuracy and responsiveness.** Precompute the opening and routine variants as one batch. For each request, build a short list of supported facts from validated racer IDs and event types. Let the model compose a line from compatible phrases and select evidence for the recap. Reject unknown options or missing required facts. Insert names and positions from game data. A controlled vocabulary trades variety for verifiable claims. Treat queued cheers and boosts separately.
+
+**US-09 and US-10 · Freshness.** Each race owns a cancellation signal and an identity. Count an attempt before dispatch. Allow one outstanding highlight and two attempts. Require a player pass into or out of first at 2,000 ms or later. Invalidate on any intervening change of leader, finish, hidden page or retired session. Check both simulation age and elapsed real time at receipt and before display and speech. Accept through 3,000 ms. Cancel outdated speech and never replay skipped routines. Keep at most one fresh highlight waiting. Mute clears audio immediately and keeps captions.
+
+**US-12 · Failure isolation.** Publish official places first. Keep the existing 5-second notice and 15-second deadline for required steps. Abort provider work on disconnect or expiry. Never retry automatically. Keep results and offer restart on recap failure. Test failed requests and reversed leads using controlled clocks. Verify real voices and costs separately.

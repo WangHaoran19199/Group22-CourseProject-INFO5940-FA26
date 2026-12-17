@@ -17,6 +17,11 @@ async function open(options = {}, raceBrief = sample.brief) {
   const promise = mock.prepare(raceBrief);
   await vi.advanceTimersByTimeAsync(450);
   expect((await promise).ok).toBe(true);
+  expect(mock.read().captions).toEqual([]);
+  mock.showOpening('unrelated');
+  expect(mock.read().captions).toEqual([]);
+  mock.showOpening(raceBrief.raceId);
+  expect(mock.read().captions[0]?.kind).toBe('opening');
   return mock;
 }
 test('a split 9220 ms cheer publishes the same queued cheer, snack and mock caption', async () => {
