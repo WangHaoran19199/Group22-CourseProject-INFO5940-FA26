@@ -72,6 +72,8 @@ Separately, 4910 of 4910 eligible presses at +100 ms queued. The 11 repeated inp
 
 ### Interpretation
 
+**Open observation · December 17, 2026.** Changing Cheer timing affected placement in only 53 of 5,500 matched groups (0.96%), below the 5% investigation threshold. This limits how much the player can influence placement by choosing when to cheer. Group 22 accepted the build and left this [balance question open](../../build-and-test/build-and-test-summary.md#open-gameplay-limitation). No tuning was applied.
+
 The initial improvement count exceeded 110. Timing was below 55 and remained below 5% in the expanded sample. With a fixed-duration multiplier, an early free boost and a later free boost typically save similar time. A reproducible timing-sensitive case is snack-stop, seed 22, with places 2/2/1/2. The two-stop combination lost ground persistently. No habits won 1,997 of 2,000 races against these particular opponents. In a separate 100-seed recheck of the three example pets without cheering, Biscuit won 91, 92 and 96 times in three ID rotations. The winners' IDs were distributed 104/95/101. This points to a lineup and habit effect. It does not establish general fairness.
 
 All pacing samples met the investigation targets. Keep gameplay parameters provisional and the approved values unchanged. Review timing and habit balance before tuning. The separate controls and reruns do not contribute to either denominator.

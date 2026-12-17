@@ -52,14 +52,14 @@ flowchart TD
     Engine -->|snapshot and ordered events| Session
     Session -->|snapshot and new events| UI
     Session -->|same race update| Commentary
-    Commentary -->|selected facts| API
-    API -->|line and source reference| Commentary
+    Commentary -->|cues and lane facts| API
+    API -->|validated phrase and moment choices| Commentary
     Commentary -->|eligible current line| Speech
     Speech -->|utterance ended| Commentary
     Commentary -->|captions and status| Session
 ```
 
-The second diagram follows **data**, so the Engine-to-Session arrow is the return from Session’s synchronous engine call. Session makes the same ordered update available to Canvas and Commentary. A live request carries a specific event and its standings. A line can arrive after another pass, so Commentary checks the current snapshot before captioning and before queued speech. The renderer keeps receiving updates throughout the request. On the terminal update, Session sends the official ranking to UI and the final record to Commentary for its separate recap request.
+The second diagram follows data. Engine returns ordered updates to Session, which shares them with the renderer and Commentary. Commentary keeps the source event in the browser and sends only cue identifiers and lane facts to the API. The browser checks that the lead still holds before displaying or speaking a highlight. Session publishes the official ranking immediately and supplies the final record to Commentary locally for recap selection.
 
 ## Integration boundaries
 
@@ -68,6 +68,6 @@ The second diagram follows **data**, so the Engine-to-Session arrow is the retur
 | UI and devices | Pointer strokes and an explicitly requested microphone clip enter UI. UI renders positions and text, and releases microphone tracks. | Use Playwright fixtures for independent and combined inputs. Verify actual microphone capture on the demo laptop separately. |
 | Session and Engine | Session supplies game time and timed inputs. Engine returns a snapshot, newly ordered events, and eventually the official result. | Drive the engine without Canvas or a network connection. For the same inputs, course and seed, compare event order and final ranking. |
 | Pet or Commentary and API | Only the local server calls the hosted provider. Send the selected creation input or the relevant race facts, then return a validated result or named failure. | Substitute mock responses for all six [API operations](component-methods.md#api). Hold a response across correction, finish, replay, or restart. |
-| Commentary and Speech | Offer one eligible line, receive an utterance completion, or cancel. Commentary alone decides which pending highlight remains eligible. | Use a fake voice to complete a line after mute or reset. A separate speaker check establishes whether the snack call is audible during the race. |
+| Commentary and Speech | Commentary supplies a freshness check. Speech manages one job and one waiting highlight. | Use a fake voice to complete a line after mute or reset. Check that interrupting a recap also cancels its remaining sentences. |
 
 [Component responsibilities](components.md) · [Services](services.md) · [Design overview](application-design.md)

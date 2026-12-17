@@ -17,10 +17,10 @@ There are zero inter-unit dependencies. To coordinate work within U-01, use the 
 | UI | Session | Sync | Dispatch player intents, send elapsed race time and render the latest screen. A second cheer attempt and a mid-race mute both reach the active session. |
 | Session | Pet | Sync and async | Load examples and apply card edits locally. Fresh interpretation and some artwork take time. Accept a confirmed card and sprite only if their draft still belongs to the current session. |
 | Session | Engine | Sync | Pass confirmed racers, course, game time and timed inputs. Receive positions and ordered new events. Use the completed finish record as the sole source of official ranking. |
-| Session | Commentary | Sync and async | Pass the race brief, new engine updates and final record. Captions and errors arrive through the commentary view. Advancing game time and publishing the finish order continue while text is pending. |
+| Session | Commentary | Sync and async | Prepare phrases while artwork loads. Release the opening once at countdown. Pass ordered updates and the final record locally. Show official places without waiting for the recap. |
 | Pet | API | Async | Transcribe a selected clip, interpret selected inputs, and generate artwork when needed. Selecting the prepared pet and making a direct habit edit bypass interpretation. |
-| Commentary | API | Async | Prepare opening and routine lines, request selected live highlights, and generate the recap. Associate each response with the active operation and race. An overtake that has been reversed cannot be announced as the current lead. |
-| Commentary | Speech | Sync dispatch | Offer one eligible line or cancel it. The later device completion callback lets Commentary reassess the pending highlight. Muting clears pending audio and leaves captions available. |
+| Commentary | API | Async | Use [one commentary route](component-methods.md#api) for preparation, highlights and recap. Send cue IDs and lane facts. Keep names, race identity, event references and the full log in the browser. Validate each reply against the active operation. |
+| Commentary | Speech | Sync dispatch | Offer an eligible line and a freshness check. Speech holds one playback job and at most one waiting highlight. Muting stops both and leaves captions visible. |
 
 ## External dependencies
 
@@ -35,6 +35,6 @@ There are zero inter-unit dependencies. To coordinate work within U-01, use the 
 1. **Agree on the handoffs.** Use the approved [component methods](component-methods.md) for `ConfirmedPet`, `RaceUpdate`, and `FinishRecord`. A synthetic prepared dog and sample race events give each lead the same inputs to work with.
 2. **Connect one complete round with fixtures.** Select the prepared dog, confirm it, run the autonomous race, show the official ranking and mocked recap, then replay. Confirm that the new race has a fresh cheer and event log while retaining the card and sprite.
 3. **Exercise the other paths behind the same interfaces.** Creation can add fresh input, conflict resolution and sprite handling while commentary exercises live highlight responses and speech using ordered events. Delay a response across a second overtake and complete an old speech callback after mute. Check a required sprite or recap failure followed by restart.
-4. **Rehearse the real boundaries later.** Use fresh and prepared pets on the target laptop, within the approved budget and reserve. Integration with mocks can establish request ordering and stale-result handling. Device and provider behavior require their own observations.
+4. **Rehearse the device and live services.** Use fresh and prepared pets on the target laptop, within the approved budget and reserve. Integration with mocks can establish request ordering and stale-result handling. Device and provider behavior require their own observations. See the [recorded outcomes](../../construction/plans/build-and-test-review-questions.md#rehearsal-evidence).
 
 [Player-outcome story map](unit-of-work-story-map.md) · [Approved orchestration](services.md)

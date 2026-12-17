@@ -250,10 +250,10 @@ X) Other (please describe after [Answer]: tag below)
 
 ## Deferred design decisions
 
-The team agreed to sequential habits, one cheer, hybrid commentary, and playback priority. The initial habit catalog, effect magnitudes and durations, tie-breaks, and cheer behavior during a pause still need design work. Highlight thresholds, line freshness and finish cutoff, acceptable sprite wait time, target-device voice selection, and final recording and upload limits also remain open. The approved technical environment’s example limits and cost estimates are planning inputs.
+At Inception, the team deferred habit rules, Cheer timing, highlights, speech cutoffs and input limits. The [December 17 review](requirements.md#scope-boundaries-and-open-decisions) records the resulting choices. The original answers above preserve the alternatives considered at the time.
 
 ## Unverified runtime facts
 
-The selected software versions passed isolated compatibility checks. Access to the planned models on the team’s account, actual charges and latency (including sprite generation), microphone capture, and audible playback on the demo laptop still need live verification. A possible switch to Luna depends on measured cost, quality, and timing.
+The team subsequently [reported a successful rehearsal](../../construction/plans/build-and-test-review-questions.md#rehearsal-evidence) with live OpenAI access and microphone permission. Detailed device measurements, individual model timings and actual charges were not supplied. No change to the default commentary model was recorded.
 
 **Review status.** All clarification answers above come from confirmed decisions. Group 22 approved the requirements document on November 24, 2026.
